@@ -1,0 +1,28 @@
+name: Foundation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run services -- config --quiet
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run services -- up -d --wait
+      - name: Check database and worker
+        run: |
+          node --env-file=.env.example apps/api/dist/index.js &
+          node --env-file=.env.example apps/worker/dist/index.js &
+          curl --retry 10 --retry-delay 1 --retry-connrefused --fail http://127.0.0.1:4000/ready
+          npm run test:services
+      - if: always()
+        run: npm run services -- down

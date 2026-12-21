@@ -1,0 +1,16 @@
+{
+  "name": "@perfpilot/worker",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@perfpilot/shared": "*",
+    "@perfpilot/config": "*",
+    "bullmq": "^5"
+  }
+}

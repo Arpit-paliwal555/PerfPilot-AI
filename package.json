@@ -1,0 +1,36 @@
+{
+  "name": "perfpilot-ai",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.17"
+  },
+  "scripts": {
+    "libs": "tsc -b packages/shared packages/config",
+    "generate": "prisma generate --schema apps/api/prisma/schema.prisma",
+    "prepare": "npm run libs && npm run generate",
+    "dev": "npm run libs && concurrently -k \"tsc -b packages/shared packages/config -w\" \"npm run dev -w apps/api\" \"npm run dev -w apps/web\" \"npm run dev -w apps/worker\"",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "npm run libs && npm run typecheck --workspaces --if-present && tsc -p tests",
+    "test": "npm run libs && tsx --test tests/*.test.ts",
+    "build": "npm run libs && npm run build --workspaces --if-present",
+    "services": "docker compose -f infra/docker/compose.yaml",
+    "format": "prettier --write .",
+    "test:services": "tsx --env-file-if-exists=.env tests/services.ts"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "@types/node": "^22",
+    "eslint": "^9",
+    "@eslint/js": "^9",
+    "typescript-eslint": "^8",
+    "eslint-config-next": "16.5.3",
+    "tsx": "^4",
+    "concurrently": "^9",
+    "prisma": "^6.19.0",
+    "prettier": "^3"
+  }
+}
