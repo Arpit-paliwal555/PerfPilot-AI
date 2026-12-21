@@ -1,12 +1,14 @@
 import { Activity, RefreshCw } from "lucide-react";
 import type { Health } from "@perfpilot/shared";
+import { apiOrigin } from "../api-origin";
 export const dynamic = "force-dynamic";
 async function check(path: string) {
+  const origin = apiOrigin();
   try {
-    const response = await fetch(
-      new URL(path, process.env.API_URL ?? "http://127.0.0.1:4000"),
-      { cache: "no-store", signal: AbortSignal.timeout(4000) },
-    );
+    const response = await fetch(new URL(path, origin), {
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    });
     const data: Health = await response.json();
     return response.ok && data.service === "api" && data.status === "ok";
   } catch {

@@ -3,7 +3,13 @@
 Each stage requires passing static checks, regression tests and reproducible evidence. Block downstream steps on missing or failed prerequisites.
 
 1. **Foundation.** Build all workspaces, test live and degraded HTTP responses, validate Compose and demonstrate a real queued ping with local services.
-2. **GitHub access.** Add GitHub App installation and user authorization with Octokit. Persist installation, repository, immutable commit and run state through Prisma migrations. Verify signed callbacks, reject revoked or cross-user access and unsupported frameworks, and deduplicate submissions.
+2. **GitHub App Authentication and Repository Onboarding.** Next phase, planned. Acceptance criteria follow.
+   - Integrate a GitHub App through Octokit. Verify user authorization state and webhook signatures. Use least-privilege, short-lived installation tokens on the server.
+   - Discover accessible repositories with pagination. Before saving a selection, recheck repository ownership, installation membership and the signed-in user's permissions against GitHub using stable IDs.
+   - Detect Next.js or React from manifests at an immutable commit without executing code. Reject unsupported and ambiguous repositories.
+   - Add Prisma models and repeatable migrations for users, installations, repositories and their access relationships. Deduplicate selections and persist the selected commit.
+   - Provide a repository selection interface with loading, empty, revoked, unsupported and error states.
+   - Test successful onboarding and denials for cross-user selection, forged callbacks, ownership changes, expired tokens and revoked access. Verify migrations on a fresh database.
 3. **Isolated execution.** Build a disposable runner with bounded CPU, memory, time, filesystem and egress. Prove cancellation, teardown and denial of host and credential access before running authorized project builds.
 4. **Baseline.** Queue a reproducible build and run Lighthouse CI and Playwright against a selected route. Store raw reports, browser version, settings, commit, traces and repeated measurements. Surface failed builds and incomplete runs explicitly.
 5. **Diagnosis.** Use OpenAI Agents SDK with read-only tools and schema validation. Link each finding to a measured diagnostic and source location. Reject unsupported conclusions and test prompt injection resistance.

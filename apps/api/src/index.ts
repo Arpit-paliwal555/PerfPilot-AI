@@ -1,11 +1,11 @@
 import { PrismaClient } from "@prisma/client";
 import { Queue } from "bullmq";
-import { settings, log } from "@perfpilot/config";
+import { databaseUrl, settings, log } from "@perfpilot/config";
 import { queueName } from "@perfpilot/shared";
 import { createApp } from "./app";
 
 const { port, connection } = settings();
-const db = new PrismaClient();
+const db = new PrismaClient({ datasourceUrl: databaseUrl() });
 const queue = new Queue(queueName, {
   connection: {
     ...connection,

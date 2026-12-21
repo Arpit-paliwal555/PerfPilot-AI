@@ -6,6 +6,16 @@ Verified locally on Windows with Node 22.17.1, npm 10.9.2 and Docker Compose 5.8
 - npm run lint, npm run typecheck and npm run build passed. npm test passed five tests covering web health, port validation, worker dispatch and two API dependency states.
 - Docker Desktop initially stopped. Started it and moved host bindings to PostgreSQL 15432 and Redis 16379 after a conflict on 6379. Both Compose health checks passed.
 - Launched built apps temporarily using .env.example. GET /health and /ready on API port 4000 and GET /health and / on web port 3100 returned 200. The page rendered three online statuses. Ran tests/services.ts with Node and tsx. The real database and Redis readiness check and worker ping passed.
-- GitHub Actions has not run remotely. GitHub and OpenAI integrations are deferred. No target application was audited.
+- Remote GitHub Actions results have not been verified. GitHub App and OpenAI integrations are deferred. No target application was audited.
 
 Reference material consulted includes [Next.js installation](https://nextjs.org/docs/app/getting-started/installation), [Tailwind with Next.js](https://tailwindcss.com/docs/installation/framework-guides/nextjs) and [BullMQ workers](https://docs.bullmq.io/guide/workers).
+
+## Pre-Phase 2 review
+
+- Both Compose containers were healthy. npm run dev started all apps. Web /health and / returned 200 on port 3000, the page showed three online checks and npm run test:services passed against the API on port 4000. This exercised Prisma SELECT 1, a Redis queue read and a completed BullMQ ping. The temporary development processes were then stopped.
+
+- Clean npm ci succeeded with lifecycle scripts on Node 22.17.1 and npm 10.9.2. Prisma CLI and Client both resolved to 6.19.3. Next.js 16.5.3 built with React 19.3.1. The resolved TypeScript configuration enables strict mode in all five workspaces and tests.
+- npm run lint, npm run typecheck and npm run build passed. npm test passed 8 of 8 tests, including new PostgreSQL, Redis and API origin configuration cases.
+- The original commit contained no matches for the checked private key, GitHub token, OpenAI key or npm auth patterns. The local database example is public. Ignore checks covered .env, local overrides, keys and generated outputs.
+- npm ls confirmed BullMQ now resolves semver 7.8.6. Both npm audit and npm audit --omit=dev still reported four high-severity entries across prisma, @prisma/config, deepmerge-ts and effect. These trace to recursive merging and regular expression advisories. Review a compatible Prisma migration before production or processing untrusted input. npm recommended a major version change. No forced upgrade was applied.
+- ESLint 9.39.5 is [end of life](https://eslint.org/version-support/). The installed eslint-plugin-react peer range stops at ESLint 9. Revisit this with the Next.js lint toolchain. npm also warned about transitive cron-parser 4 and node-abort-controller.

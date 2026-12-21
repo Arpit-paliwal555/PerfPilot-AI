@@ -5,10 +5,12 @@ A solo hackathon project for measuring and improving authorized Next.js and Reac
 Use Node 22.17+ on the 22.x line, npm 10 and Docker Compose.
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 npm ci
 npm run services -- up -d --wait
 npm run dev
 ```
 
 Open [local status](http://localhost:3000) and run `npm run test:services` in a second terminal. See [setup](docs/development/setup.md), [architecture](docs/architecture/overview.md), [roadmap](PLANS.md) and [verification](docs/development/progress.md).
+
+Run these commands from the repository root with Docker running and npm lifecycle scripts enabled. The default API listens on port 4000. Verify [liveness](http://127.0.0.1:4000/health) and [database and queue readiness](http://127.0.0.1:4000/ready). The worker must also be running for the service test. Stop development with Ctrl+C and stop the containers with `npm run services -- down`.

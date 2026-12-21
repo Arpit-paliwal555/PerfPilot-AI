@@ -1,6 +1,11 @@
 {
   "name": "perfpilot-ai",
   "private": true,
+  "overrides": {
+    "bullmq@5.81.6": {
+      "semver": "7.8.6"
+    }
+  },
   "workspaces": [
     "packages/*",
     "apps/*"
