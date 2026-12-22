@@ -1,5 +1,9 @@
 # Local development
 
+Open / for the landing page and /dashboard for the workspace. Check service availability under Settings. Sign-in is unavailable. Theme preferences persist in the current browser when storage is enabled.
+
+For browser tests, run npm run build first. Install Chromium with `npx playwright install chromium` or set `$env:BROWSER_CHANNEL = 'chrome'` in PowerShell for installed Chrome. Run `npm run test:browser` from the root. Playwright starts the built web app on loopback port 3100. Navigation tests work without the API. Start the API and Compose services separately for live readiness.
+
 Follow the root README from a clean checkout. Preserve an existing .env. npm ci compiles libraries and generates Prisma Client. Network access is needed for packages and Prisma engines. No API keys are required.
 
 Use the full development install. The root prepare script needs TypeScript and the Prisma CLI. Keep npm lifecycle scripts enabled for Prisma engines, the client, esbuild and native dependency setup. A production-only install cannot build this workspace.

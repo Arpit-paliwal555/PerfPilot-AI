@@ -3,7 +3,7 @@
 Each stage requires passing static checks, regression tests and reproducible evidence. Block downstream steps on missing or failed prerequisites.
 
 1. **Foundation.** Build all workspaces, test live and degraded HTTP responses, validate Compose and demonstrate a real queued ping with local services.
-2. **GitHub App Authentication and Repository Onboarding.** Next phase, planned. Acceptance criteria follow.
+2. **GitHub App Authentication and Repository Onboarding.** In progress. The public dashboard, sign-in screen, theme settings, live status and empty workflow views are implemented. Authentication, repository access and selection remain pending. Acceptance criteria follow.
    - Integrate a GitHub App through Octokit. Verify user authorization state and webhook signatures. Use least-privilege, short-lived installation tokens on the server.
    - Discover accessible repositories with pagination. Before saving a selection, recheck repository ownership, installation membership and the signed-in user's permissions against GitHub using stable IDs.
    - Detect Next.js or React from manifests at an immutable commit without executing code. Reject unsupported and ambiguous repositories.

@@ -9,17 +9,24 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
     "@perfpilot/shared": "*",
+    "@radix-ui/react-slot": "^1.5.4",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "latest",
     "next": "16.5.3",
     "react": "^19.2",
     "react-dom": "^19.2",
-    "lucide-react": "latest"
+    "react-is": "^19.3.1",
+    "recharts": "^3.11.3",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@tailwindcss/postcss": "^4",
-    "tailwindcss": "^4",
-    "postcss": "^8"
+    "postcss": "^8",
+    "tailwindcss": "^4"
   }
 }

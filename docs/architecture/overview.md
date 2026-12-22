@@ -1,6 +1,14 @@
 # Runtime boundaries
 
-The Next.js App Router server renders a status page on every request. It queries Express over HTTP with a four-second deadline. No browser credentials or cross-origin access are needed.
+Next.js App Router serves the landing page at `/`, the sign-in screen at `/auth` and the workspace at `/dashboard`. Overview and Settings query Express on the server with a four-second deadline per check. No browser credentials or cross-origin access are needed.
+
+## Dashboard
+
+The dashboard layout shares desktop navigation and a keyboard-accessible mobile dialog. Its child routes are repositories, repository, audit, analysis, optimization, tests, pull-request and settings. These public routes do not authorize access to private data. Sign-in is disabled until GitHub authentication exists.
+
+Server components render the page structure. Client components handle navigation, theme persistence in localStorage and Recharts history filters. A local shadcn/ui button uses Radix Slot for links. Shared TypeScript contracts describe repository cards, audit samples and optimization reviews. No production fixtures are supplied. History takes oldest-first samples and renders a score trend only with two or more measurements. Missing INP is distinct from zero. The code review panel renders patches as escaped text.
+
+## Service checks
 
 | Endpoint | Meaning |
 | --- | --- |

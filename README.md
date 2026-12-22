@@ -11,6 +11,6 @@ npm run services -- up -d --wait
 npm run dev
 ```
 
-Open [local status](http://localhost:3000) and run `npm run test:services` in a second terminal. See [setup](docs/development/setup.md), [architecture](docs/architecture/overview.md), [roadmap](PLANS.md) and [verification](docs/development/progress.md).
+Open the [dashboard](http://localhost:3000/dashboard) or [system status](http://localhost:3000/dashboard/settings) and run `npm run test:services` in a second terminal. See [setup](docs/development/setup.md), [architecture](docs/architecture/overview.md), [roadmap](PLANS.md) and [verification](docs/development/progress.md).
 
 Run these commands from the repository root with Docker running and npm lifecycle scripts enabled. The default API listens on port 4000. Verify [liveness](http://127.0.0.1:4000/health) and [database and queue readiness](http://127.0.0.1:4000/ready). The worker must also be running for the service test. Stop development with Ctrl+C and stop the containers with `npm run services -- down`.

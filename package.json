@@ -20,22 +20,24 @@
     "dev": "npm run libs && concurrently -k \"tsc -b packages/shared packages/config -w\" \"npm run dev -w apps/api\" \"npm run dev -w apps/web\" \"npm run dev -w apps/worker\"",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "npm run libs && npm run typecheck --workspaces --if-present && tsc -p tests",
-    "test": "npm run libs && tsx --test tests/*.test.ts",
+    "test": "npm run libs && tsx --tsconfig tests/tsconfig.json --test tests/*.test.ts",
+    "test:browser": "playwright test",
     "build": "npm run libs && npm run build --workspaces --if-present",
     "services": "docker compose -f infra/docker/compose.yaml",
     "format": "prettier --write .",
     "test:services": "tsx --env-file-if-exists=.env tests/services.ts"
   },
   "devDependencies": {
-    "typescript": "~5.9.3",
-    "@types/node": "^22",
-    "eslint": "^9",
     "@eslint/js": "^9",
-    "typescript-eslint": "^8",
-    "eslint-config-next": "16.5.3",
-    "tsx": "^4",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22",
     "concurrently": "^9",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.3",
+    "prettier": "^3",
     "prisma": "^6.19.0",
-    "prettier": "^3"
+    "tsx": "^4",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8"
   }
 }

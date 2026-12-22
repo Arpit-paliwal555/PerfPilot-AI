@@ -1,5 +1,15 @@
 # Foundation verification · 2026-12-22
 
+## Phase 2 dashboard
+
+Added eleven responsive routes, dark and light themes, status checks, typed presentation components and empty states. No GitHub authorization or performance runs were added.
+
+- Lint, strict type checking and all workspace production builds passed. npm test passed 12 of 12 tests, including four component tests with isolated fixtures.
+- Playwright passed two Chrome tests at 375px and 1440px covering navigation, theme persistence, disabled authentication and mobile keyboard behavior. Docker was offline during these navigation tests.
+- After starting Compose, both containers were healthy. A separate Chrome check confirmed three online statuses on Overview and Settings with all four performance metrics still empty. No database, queue or worker behavior changed. The worker service probe was not rerun for this UI change.
+
+## Original foundation checks
+
 Verified locally on Windows with Node 22.17.1, npm 10.9.2 and Docker Compose 5.8.1.
 
 - Installed dependencies with npm install --ignore-scripts and ran npm run prepare explicitly. Prisma Client 6.19.3 generated. ESLint 9 is deprecated and retained for eslint-plugin-react 7.37.5 peer compatibility.

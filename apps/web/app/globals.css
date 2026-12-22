@@ -1,1 +1,151 @@
 @import "tailwindcss";
+:root {
+  color-scheme: dark;
+  --bg: #090a11;
+  --card: #10121c;
+  --hover: #1a1c2b;
+  --line: #252838;
+  --ink: #f4f4fc;
+  --muted: #a2a6bc;
+  --purple: #b49aff;
+  --wash: #956bff1c;
+  --ok: #57dfb8;
+  --warn: #f6be78;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f8fc;
+  --card: #fff;
+  --hover: #ededf7;
+  --line: #dfe1ed;
+  --ink: #17192c;
+  --muted: #575d75;
+  --purple: #613ace;
+  --wash: #7752eb14;
+  --ok: #057659;
+  --warn: #995100;
+}
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Geist Variable", Arial, sans-serif;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--purple);
+    outline-offset: 3px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  p {
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  svg {
+    flex-shrink: 0;
+  }
+}
+.skip {
+  position: fixed;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  padding: 12px;
+  background: var(--card);
+}
+.skip:focus {
+  top: 12px;
+}
+.panel {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 16px;
+  min-width: 0;
+}
+.muted {
+  color: var(--muted);
+}
+.accent {
+  color: var(--purple);
+}
+.eyebrow {
+  font:
+    600 11px/1.5 ui-monospace,
+    monospace;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.iconbox {
+  display: inline-grid;
+  place-items: center;
+  background: var(--wash);
+  color: var(--purple);
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+.hero {
+  background: radial-gradient(ellipse at 75% 45%, var(--wash), transparent 54%);
+}
+.gradient {
+  color: transparent;
+  background: linear-gradient(110deg, var(--purple), #8971ff 48%, #519fe6);
+  background-clip: text;
+}
+.navitem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 9px;
+  color: var(--muted);
+}
+.navitem:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.navitem[aria-current] {
+  background: var(--wash);
+  color: var(--purple);
+}
+dialog {
+  color: var(--ink);
+  background: var(--card);
+  margin: 0;
+  height: 100dvh;
+  max-height: none;
+  width: min(86vw, 300px);
+}
+dialog::backdrop {
+  background: #03040bbb;
+}
+.sun,
+[data-theme="light"] .moon {
+  display: block;
+}
+.moon,
+[data-theme="light"] .sun {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
