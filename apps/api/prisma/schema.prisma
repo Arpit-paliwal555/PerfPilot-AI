@@ -4,5 +4,45 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url = env("DATABASE_URL")
+  url      = env("DATABASE_URL")
+}
+
+model GithubUser {
+  id         String      @id
+  login      String
+  selections Selection[]
+}
+
+model Installation {
+  id           String       @id
+  ownerId      String
+  repositories Repository[]
+}
+
+model Repository {
+  id             String       @id
+  installationId String
+  installation   Installation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  name           String
+  selections     Selection[]
+
+  @@index([installationId])
+}
+
+model Selection {
+  userId       String
+  repositoryId String
+  user         GithubUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  commit       String
+  framework    String
+  updatedAt    DateTime   @updatedAt
+
+  @@id([userId, repositoryId])
+  @@index([repositoryId])
+}
+
+model WebhookDelivery {
+  id         String   @id
+  receivedAt DateTime @default(now())
 }

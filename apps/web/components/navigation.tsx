@@ -17,6 +17,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useRef } from "react";
 import { Brand } from "./brand";
+import { AccountLink } from "./account";
 import { Theme } from "./theme";
 import { Button } from "./ui/button";
 const entries = [
@@ -101,9 +102,7 @@ export function Navigation() {
         </span>
         <div className="ml-auto flex gap-2">
           <Theme />
-          <Button variant="outline" asChild>
-            <Link href="/auth">Sign in</Link>
-          </Button>
+          <AccountLink />
         </div>
       </header>
     </>

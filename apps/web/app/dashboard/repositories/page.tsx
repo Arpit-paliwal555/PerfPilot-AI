@@ -1,4 +1,5 @@
-import { Heading, Panel, Repositories } from "../../../components/panels";
+import { Heading, Panel } from "../../../components/panels";
+import { Projects } from "../../../components/projects";
 
 export const metadata = { title: "Connected repositories" };
 export default function Page() {
@@ -9,7 +10,7 @@ export default function Page() {
         description="Authorized GitHub projects in your workspace."
       />
       <Panel title="Repository access">
-        <Repositories />
+        <Projects mode="manage" />
       </Panel>
     </>
   );

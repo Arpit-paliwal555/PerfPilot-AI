@@ -3,9 +3,9 @@
 Each stage requires passing static checks, regression tests and reproducible evidence. Block downstream steps on missing or failed prerequisites.
 
 1. **Foundation.** Build all workspaces, test live and degraded HTTP responses, validate Compose and demonstrate a real queued ping with local services.
-2. **GitHub App Authentication and Repository Onboarding.** In progress. The public dashboard, sign-in screen, theme settings, live status and empty workflow views are implemented. Authentication, repository access and selection remain pending. Acceptance criteria follow.
-   - **Dashboard review complete.** Eleven routes provide accessible navigation, theme controls and empty states. Typed repository cards, metrics, trends and patch views have no live business data source. Service checks distinguish confirmed failures from unknown responses.
-   - **Phase 2B next.** Complete the onboarding criteria below before displaying private data. Validate incoming records at runtime. Track the [security review](docs/security/dependency-audit.md) as dependencies change.
+2. **GitHub App Authentication and Repository Onboarding.** Phase 2B implemented with local authorization fixtures, PostgreSQL migration checks and browser tests. Live GitHub acceptance is pending [App configuration](docs/development/github-app.md). The criteria below remain the acceptance checklist.
+   - **Dashboard review complete.** Eleven routes provide navigation, theme controls and empty states. Only authorized, connected projects have repository cards. Audits, trends and patches await real results.
+   - **Before live use.** Verify the callback, signed webhook delivery, selected-repository installation, removal and cross-user denial on GitHub. Track the [security review](docs/security/dependency-audit.md) as dependencies change.
    - Integrate a GitHub App through Octokit. Verify user authorization state and webhook signatures. Use least-privilege, short-lived installation tokens on the server.
    - Discover accessible repositories with pagination. Before saving a selection, recheck repository ownership, installation membership and the signed-in user's permissions against GitHub using stable IDs.
    - Detect Next.js or React from manifests at an immutable commit without executing code. Reject unsupported and ambiguous repositories.

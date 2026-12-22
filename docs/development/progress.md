@@ -1,5 +1,13 @@
 # Development progress · 2026-12-22
 
+## Phase 2B onboarding
+
+- Published the dashboard milestone 8d633c0 to main and verified its [Foundation workflow](https://github.com/Arpit-paliwal555/PerfPilot-AI/actions/runs/51089729121) succeeded.
+- Added GitHub App OAuth with state, PKCE, session cookies, read-only discovery, scoped installation tokens, manifest checks, signed webhook handling and repository selection. The migration applied to an empty development database. Repeat deployment had no pending changes and Prisma reported an up-to-date schema.
+- Lint, type checking, all workspace builds and 20/20 automated tests passed. Service checks passed for real PostgreSQL, Redis, the worker ping and isolated onboarding records. Full and production-only npm audits reported no findings.
+- All six Chrome tests passed after scoping the alert assertion to the main content. Four cases covered the existing responsive layout and two used fixture sessions for selection, revision display, unsupported projects and revoked access.
+- The local API returned configured=false because GitHub App credentials were absent. The GitHub exchange, access checks and webhook cases used fixtures. Live consent, source retrieval and delivery from GitHub require [setup and acceptance](github-app.md). No production deployment or performance audit was performed.
+
 ## Phase 2 stabilization
 
 - A clean npm ci installed the new tree. Both full and production-only audits went from the previously identified dependency chains to zero current findings. See the [advisory and compatibility record](../security/dependency-audit.md). Prisma configuration loading, schema validation and client generation succeeded.

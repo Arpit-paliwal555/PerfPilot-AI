@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Theme } from "./theme";
-import { Button } from "./ui/button";
+import { AccountLink } from "./account";
 export function Brand() {
   return (
     <Link
@@ -42,9 +42,7 @@ export function Header() {
           System status
         </Link>
         <Theme />
-        <Button variant="outline" asChild>
-          <Link href="/auth">Sign in</Link>
-        </Button>
+        <AccountLink />
       </nav>
     </header>
   );

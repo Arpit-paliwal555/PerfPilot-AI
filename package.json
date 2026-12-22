@@ -17,6 +17,7 @@
   "scripts": {
     "libs": "tsc -b packages/shared packages/config",
     "generate": "prisma generate --schema apps/api/prisma/schema.prisma",
+    "migrate": "prisma migrate deploy --schema apps/api/prisma/schema.prisma",
     "prepare": "npm run libs && npm run generate",
     "dev": "npm run libs && concurrently -k \"tsc -b packages/shared packages/config -w\" \"npm run dev -w apps/api\" \"npm run dev -w apps/web\" \"npm run dev -w apps/worker\"",
     "lint": "eslint . --max-warnings 0",
@@ -26,7 +27,7 @@
     "build": "npm run libs && npm run build --workspaces --if-present",
     "services": "docker compose -f infra/docker/compose.yaml",
     "format": "prettier --write .",
-    "test:services": "tsx --env-file-if-exists=.env apps/api/tests/services.ts"
+    "test:services": "tsx --env-file-if-exists=.env apps/api/tests/services.ts && tsx --env-file-if-exists=.env apps/api/tests/onboarding.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9",

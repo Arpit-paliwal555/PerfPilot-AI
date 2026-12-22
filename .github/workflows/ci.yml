@@ -20,6 +20,8 @@ jobs:
       - run: npm run services -- up -d --wait
       - name: Check database and worker
         run: |
+          cp .env.example .env
+          npm run migrate
           node --env-file=.env.example apps/api/dist/index.js &
           node --env-file=.env.example apps/worker/dist/index.js &
           curl --retry 10 --retry-delay 1 --retry-connrefused --fail http://127.0.0.1:4000/ready

@@ -1,5 +1,7 @@
 # Codex usage
 
+Phase 2B added a read-only GitHub App adapter, Express authorization routes, a Next.js session proxy and onboarding interface, a generated Prisma migration and regression tests. Codex used the [GitHub App authorization guide](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app), [installation API](https://docs.github.com/en/rest/apps/installations) and [webhook signature guide](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries). Local fixtures covered the GitHub boundary. Real services covered PostgreSQL, Redis and BullMQ. No third-party repository was read or modified.
+
 Playwright console monitoring identified a missing favicon. Codex added the existing brand mark as an App Router icon and verified the rebuilt site in Chrome at all four widths.
 
 During Phase 2 stabilization Codex inspected npm audit JSON, installed paths, registry metadata, GitHub advisories and GitHub App endpoint documentation. It applied scoped Prisma configuration overrides, migrated both queue consumers to BullMQ 6, moved the diagnostic test to the API workspace and expanded Playwright coverage. See the [dependency audit](../security/dependency-audit.md) and [validation record](../development/progress.md). No application repository was onboarded.

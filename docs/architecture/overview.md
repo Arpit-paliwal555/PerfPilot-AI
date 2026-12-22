@@ -4,7 +4,15 @@ Next.js App Router serves the landing page at `/`, the sign-in screen at `/auth`
 
 ## Dashboard
 
-The dashboard layout shares desktop navigation and a keyboard-accessible mobile dialog. Its child routes are repositories, repository, audit, analysis, optimization, tests, pull-request and settings. These public routes do not authorize access to private data. Sign-in is disabled until GitHub authentication exists.
+The dashboard layout shares desktop navigation and a keyboard-accessible mobile dialog. Its child routes are repositories, repository, audit, analysis, optimization, tests, pull-request and settings. Public routes do not authorize access to private data. Sign-in is disabled when the GitHub App is unconfigured.
+
+## GitHub onboarding
+
+The web route allows only session, start, logout and repository requests under /api/github. It targets a fixed server-configured API origin, forwards the opaque session cookie and preserves the browser Origin on writes. Express checks the configured web origin. The callback goes directly to Express. A ten-minute, single-use state bound to an HttpOnly cookie and PKCE ties the authorization response to the initiating browser. The access token remains in server memory. Sessions last at most one hour and are lost on restart.
+
+The API pages through the user's installations and authorized repositories. It filters by app ID, suspension, read permission and account ID. Selection repeats discovery, verifies the repository and current app installation, issues a single-repository Contents read token, resolves the default branch SHA and reads a bounded root manifest at that SHA. Browser input supplies only stable repository, installation and owner IDs. Discovery has a 20-page limit per listing and fails closed on excessive results. Private data is returned only after a fresh access check.
+
+PostgreSQL holds GitHub user, installation and repository identities, a unique per-user repository selection and webhook delivery IDs. A signed raw JSON webhook invalidates affected selections or sessions on removal, suspension, transfer, deletion or revocation. Delivery deduplication and database changes share one transaction. No token, key or repository source is persisted. See [setup](../development/github-app.md).
 
 Server components render the page structure. Client components handle navigation, theme persistence in localStorage and Recharts history filters. A local shadcn/ui button uses Radix Slot for links. Shared TypeScript contracts describe repository cards, audit samples and optimization reviews. No production fixtures are supplied. History takes oldest-first samples and renders a score trend only with two or more measurements. Missing INP is distinct from zero. The code review panel renders patches as escaped text.
 

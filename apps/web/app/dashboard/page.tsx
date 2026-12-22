@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Heading, Panel, Repositories } from "../../components/panels";
+import { Heading, Panel } from "../../components/panels";
+import { Projects } from "../../components/projects";
 import { Performance } from "../../components/performance";
 import { Stack } from "../../components/stack";
 import { Button } from "../../components/ui/button";
@@ -20,8 +21,8 @@ export default function Dashboard() {
             <span className="eyebrow accent">Getting started</span>
             <h2 className="mt-3 text-2xl">Explore the repository workflow</h2>
             <p className="my-3 max-w-md text-sm">
-              Start with an authorized React or Next.js project. GitHub
-              connections are still in development.
+              Select an authorized React or Next.js project and pin its current
+              revision.
             </p>
             <Button asChild>
               <Link href="/dashboard/repositories">
@@ -37,7 +38,7 @@ export default function Dashboard() {
       <Performance />
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel title="Connected repositories">
-          <Repositories />
+          <Projects />
         </Panel>
         <Status />
       </div>

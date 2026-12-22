@@ -1,5 +1,7 @@
 # Initial decisions
 
+- Phase 2B uses a read-only GitHub App. User access limits discovery and an independently verified installation grants narrow manifest reads. Keep OAuth state and user tokens in one bounded API process for this MVP. Before scaling to multiple replicas, introduce coordinated expiration and revocation. Database selections alone never grant access.
+
 - npm workspaces and tsc project builds keep the toolchain small. Shared packages emit CommonJS and declarations usable by Node and Next.js.
 - Use Prisma 6 for Node 22.17 compatibility. Start with a read-only connectivity query. Introduce the first schema migration with repository authorization.
 - Separate liveness from dependency readiness so failures remain visible. A dedicated diagnostic queue exercises BullMQ without running repository code.

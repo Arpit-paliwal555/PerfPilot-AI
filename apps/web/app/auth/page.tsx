@@ -3,7 +3,14 @@ import { Button } from "../../components/ui/button";
 import { KeyRound, ArrowRight } from "lucide-react";
 import Link from "next/link";
 export const metadata = { title: "Sign in" };
-export default function Auth() {
+import { SignIn } from "../../components/account";
+export default async function Auth({
+  searchParams,
+}: {
+  searchParams: Promise<{ failed?: string; expired?: string }>;
+}) {
+  const params = await searchParams;
+  const failed = params.failed === "1" || params.expired === "1";
   return (
     <>
       <Header />
@@ -12,18 +19,10 @@ export default function Auth() {
           <span className="iconbox">
             <KeyRound />
           </span>
-          <h1 className="my-5 text-3xl">Sign in with GitHub</h1>
-          <p id="availability">
-            GitHub App authentication isn’t available yet. You can explore the
-            dashboard without connecting a repository.
-          </p>
-          <Button
-            disabled
-            aria-describedby="availability"
-            className="my-6 w-full"
-          >
-            Continue with GitHub
-          </Button>
+          {failed && (
+            <p role="alert">Sign-in failed or expired. Please try again.</p>
+          )}
+          <SignIn />
           <Button asChild variant="outline" className="w-full">
             <Link href="/dashboard">
               Explore dashboard <ArrowRight />

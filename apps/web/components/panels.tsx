@@ -108,8 +108,7 @@ export function Repositories({ items = [] }: { items?: RepositorySummary[] }) {
       href="/auth"
       label="GitHub access"
     >
-      Repository discovery requires GitHub App authentication, which is still in
-      development.
+      Sign in to view your GitHub App installations and connect a project.
     </Empty>
   );
 }

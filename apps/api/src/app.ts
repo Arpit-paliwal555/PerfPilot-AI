@@ -2,9 +2,10 @@ import express from "express";
 import { health } from "@perfpilot/shared";
 import { log } from "@perfpilot/config";
 
-export function createApp(check: () => Promise<void>) {
+export function createApp(check: () => Promise<void>, github?: express.Router) {
   const app = express();
   app.disable("x-powered-by");
+  if (github) app.use("/api/github", github);
   app.get("/health", (_req, res) => {
     res.json(health("api"));
   });

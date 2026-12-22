@@ -1,0 +1,225 @@
+import express, {
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
+import { createHash, randomBytes } from "node:crypto";
+import { parse } from "cookie";
+import { z } from "zod";
+import type { GitHubSession } from "@perfpilot/shared";
+import { log } from "@perfpilot/config";
+import type { AppConfig } from "./config";
+import {
+  AccessError,
+  authorize,
+  selection,
+  type Provider,
+  type Session,
+} from "./domain";
+import { githubProvider } from "./provider";
+import type { Store } from "./store";
+import { validSignature, revocation } from "./webhook";
+
+const random = () => randomBytes(32).toString("base64url");
+const base = "/api/github";
+const key = (req: Request, name: string) =>
+  parse(req.headers.cookie ?? "")[name] ?? "";
+const limit = async <T>(job: Promise<T>) => {
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    return await Promise.race([
+      job,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new AccessError(503)), 24000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+};
+export function githubRouter(
+  store: Store,
+  config?: AppConfig,
+  source?: Provider,
+) {
+  const router = express.Router();
+  const sessions = new Map<string, Session>();
+  const pending = new Map<
+    string,
+    { state: string; verifier: string; expires: number }
+  >();
+  const provider = source ?? (config && githubProvider(config));
+  const options = {
+    path: base,
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: config?.web.startsWith("https:") ?? false,
+  };
+  function current(req: Request) {
+    return sessions.get(key(req, "pp_session"));
+  }
+  router.use((req, res, next) => {
+    res.set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
+    for (const [id, entry] of pending)
+      if (entry.expires <= Date.now()) pending.delete(id);
+    for (const [id, session] of sessions)
+      if (session.expires <= Date.now()) sessions.delete(id);
+    if (
+      req.method === "POST" &&
+      req.path !== "/webhook" &&
+      (!config || req.get("origin") !== config.web)
+    ) {
+      res.sendStatus(403);
+      return;
+    }
+    next();
+  });
+  router.get("/session", (req, res) => {
+    const state: GitHubSession = {
+      configured: !!config,
+      user: current(req)?.user ?? null,
+      installUrl: config
+        ? `https://github.com/apps/${config.slug}/installations/new`
+        : undefined,
+    };
+    res.json(state);
+  });
+  if (!config || !provider) return router;
+  router.get("/start", (_req, res) => {
+    if (pending.size >= 1000) {
+      res.sendStatus(429);
+      return;
+    }
+    const binding = random(),
+      state = random(),
+      verifier = random();
+    pending.set(binding, { state, verifier, expires: Date.now() + 600000 });
+    res.cookie("pp_oauth", binding, { ...options, maxAge: 600000 });
+    const params = new URLSearchParams({
+      client_id: config.clientId,
+      redirect_uri: config.callback,
+      state,
+      code_challenge_method: "S256",
+      code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+    });
+    res.redirect("https://github.com/login/oauth/authorize?" + params);
+  });
+  router.get("/callback", async (req, res) => {
+    const binding = key(req, "pp_oauth");
+    const flow = pending.get(binding);
+    pending.delete(binding);
+    res.clearCookie("pp_oauth", options);
+    const fail = () => res.redirect(config.web + "/auth?failed=1");
+    if (
+      !flow ||
+      req.query.state !== flow.state ||
+      typeof req.query.code !== "string" ||
+      !req.query.code ||
+      req.query.code.length > 512 ||
+      sessions.size >= 1000
+    )
+      return fail();
+    try {
+      const session = await limit(
+        provider.login(req.query.code, flow.verifier),
+      );
+      await store.login(session.user);
+      sessions.delete(key(req, "pp_session"));
+      const id = random();
+      sessions.set(id, session);
+      setTimeout(
+        () => sessions.delete(id),
+        session.expires - Date.now(),
+      ).unref();
+      res.cookie("pp_session", id, {
+        ...options,
+        maxAge: session.expires - Date.now(),
+      });
+      res.redirect(config.web + "/dashboard/repositories");
+    } catch {
+      log("api", "github_login_failed", new AccessError(401));
+      fail();
+    }
+  });
+  router.post("/logout", (req, res) => {
+    sessions.delete(key(req, "pp_session"));
+    res.clearCookie("pp_session", options).sendStatus(204);
+  });
+  router.post(
+    "/webhook",
+    express.raw({ type: "application/json", limit: "2mb", inflate: false }),
+    async (req, res) => {
+      const delivery = req.get("x-github-delivery");
+      if (
+        !Buffer.isBuffer(req.body) ||
+        !validSignature(
+          req.body,
+          req.get("x-hub-signature-256") ?? "",
+          config.webhookSecret,
+        )
+      ) {
+        res.sendStatus(401);
+        return;
+      }
+      if (!delivery || !z.uuid().safeParse(delivery).success) {
+        res.sendStatus(400);
+        return;
+      }
+      const change = revocation(
+        req.get("x-github-event") ?? "",
+        JSON.parse(req.body.toString("utf8")),
+      );
+      if ((await store.delivery(delivery, change)) && change.userId) {
+        for (const [id, s] of sessions)
+          if (s.user.id === change.userId) sessions.delete(id);
+      }
+      res.sendStatus(204);
+    },
+  );
+  router.use("/repositories", (req, _res, next) => {
+    if (!current(req)) throw new AccessError(401);
+    next();
+  });
+  function assertActive(req: Request, session: Session) {
+    if (current(req) !== session || session.expires <= Date.now())
+      throw new AccessError(401);
+  }
+  router.get("/repositories", async (req, res) => {
+    const session = current(req)!;
+    const available = await limit(provider.discover(session));
+    const result = await store.read(session.user.id, available);
+    assertActive(req, session);
+    res.json(result);
+  });
+  router.post(
+    "/repositories",
+    express.json({ limit: "2kb" }),
+    async (req, res) => {
+      const session = current(req)!;
+      const wanted = selection.parse(req.body);
+      const repo = await limit(authorize(provider, session, wanted));
+      assertActive(req, session);
+      await store.save(session.user.id, repo);
+      res.json(repo);
+    },
+  );
+  router.use(
+    (error: unknown, req: Request, res: Response, _next: NextFunction) => {
+      void _next;
+      const status =
+        error instanceof AccessError
+          ? error.status
+          : error instanceof z.ZodError || error instanceof SyntaxError
+            ? 400
+            : 503;
+      if (status === 401) {
+        sessions.delete(key(req, "pp_session"));
+        res.clearCookie("pp_session", options);
+      }
+      if (status === 503)
+        log("api", "github_unavailable", new AccessError(503));
+      res.status(status).json({ error: status });
+    },
+  );
+  return router;
+}

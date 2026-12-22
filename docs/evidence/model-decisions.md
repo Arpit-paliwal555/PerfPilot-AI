@@ -1,5 +1,9 @@
 # Model decisions
 
+## Phase 2B
+
+Framework classification used deterministic manifest checks. The onboarding tests used GitHub fixtures and no inference calls. This phase produced no model comparison or performance audit evidence.
+
 ## Phase 2 stabilization
 
 The observed npm, Prisma, queue and browser checks do not evaluate an AI model. No model-selection or performance conclusion follows from them. No production model was selected in this work.
