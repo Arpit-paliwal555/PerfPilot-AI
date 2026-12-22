@@ -1,8 +1,12 @@
 "use client";
 import { Sun, Moon } from "lucide-react";
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { Button } from "./ui/button";
-export function Theme({ settings = false }: { settings?: boolean }) {
+const ThemeContext = createContext<{
+  message: string;
+  toggle: () => void;
+} | null>(null);
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [message, setMessage] = useState("");
   function toggle() {
     const el = document.documentElement;
@@ -16,10 +20,20 @@ export function Theme({ settings = false }: { settings?: boolean }) {
     }
   }
   return (
+    <ThemeContext.Provider value={{ message, toggle }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+export function Theme({ settings = false }: { settings?: boolean }) {
+  const context = useContext(ThemeContext);
+  if (!context) throw new Error("ThemeProvider is required");
+  const { message, toggle } = context;
+  return (
     <div className="flex flex-wrap items-center gap-3">
       <Button
         onClick={toggle}
-        aria-label="Toggle color theme"
+        aria-label={settings ? undefined : "Toggle color theme"}
         size={settings ? "default" : "icon"}
         variant={settings ? "outline" : "ghost"}
       >
@@ -27,7 +41,10 @@ export function Theme({ settings = false }: { settings?: boolean }) {
         <Moon className="moon" />
         {settings && "Switch theme"}
       </Button>
-      <span role="status" className={settings ? "text-sm muted" : "sr-only"}>
+      <span
+        role={settings ? undefined : "status"}
+        className={settings ? "text-sm muted" : "sr-only"}
+      >
         {message}
       </span>
     </div>

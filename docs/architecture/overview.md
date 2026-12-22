@@ -18,4 +18,6 @@ Server components render the page structure. Client components handle navigation
 
 Health responses contain service and status. Dependency failure returns HTTP 503 with unavailable. Readiness does not establish worker availability. The service test separately submits a ping to perfpilot-health and awaits the worker result via QueueEvents.
 
+The dashboard accepts only matching API response pairs. HTTP 200 with `ok` means Online and HTTP 503 with `unavailable` means Unavailable. A timeout, redirect, malformed response or service mismatch yields Unknown. A failed combined readiness probe cannot identify which dependency failed.
+
 PostgreSQL and Redis use separate local volumes. The API and worker import server settings and structured logging from packages/config. All three apps consume packages/shared. Future audit jobs require separate queues and isolated execution. See [decisions](decisions.md).

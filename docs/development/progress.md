@@ -1,4 +1,20 @@
-# Foundation verification · 2026-12-22
+# Development progress · 2026-12-22
+
+## Phase 2 stabilization
+
+- A clean npm ci installed the new tree. Both full and production-only audits went from the previously identified dependency chains to zero current findings. See the [advisory and compatibility record](../security/dependency-audit.md). Prisma configuration loading, schema validation and client generation succeeded.
+- npm run lint, npm run typecheck, npm test (14/14) and npm run build passed. npm run test:services confirmed PostgreSQL readiness and a completed BullMQ 6 job using Redis. The probe moved to apps/api/tests/services.ts so it resolves the API's installed BullMQ package.
+- The first expanded Chrome run failed at every width. A targeted rerun traced a console error to the missing favicon (HTTP 404). Added the existing brand mark as the Next.js app icon and rebuilt. npm run test:browser then passed 4/4 at 320, 375, 768 and 1440 pixels with console checks enabled. Coverage includes keyboard navigation, focus restoration on mobile, theme persistence, unavailable API, empty repositories and horizontal overflow.
+- All six requested local commands ran. Remote GitHub Actions remains unverified. GitHub App authentication, business migrations and repository workflows have no live acceptance tests yet. The [Phase 2B permission plan](../../PLANS.md#phase-2b-permission-plan) is ready for implementation.
+
+## Phase 2 dashboard review of 3fb2069
+
+- Verified the eleven public routes against the dashboard scope. GitHub authentication, authorization, migrations, ownership checks, discovery, framework detection and repository selection remain pending. Repository and patch components use test fixtures only. No live audit history exists.
+- Fixed inconsistent theme feedback between the header and Settings and matched the Settings button's accessible name to its label. Health checks now distinguish an explicit 503 from unconfirmed results.
+- npm run lint, npm run typecheck and npm run build passed. npm test passed 14/14, including response validation, timeout, redirect policy and escaped diff checks. npm run test:services passed against local PostgreSQL, Redis and the BullMQ worker.
+- npm run test:browser passed 2/2 in Chrome at 375px and 1440px with the API running. Both tests exercised the two theme controls and reload persistence. Temporary processes were stopped after the tests.
+- No existing local suite was blocked. Authorization, migration and end-to-end audit tests do not yet exist because those workflows are pending. Remote CI was not verified.
+- npm audit reported four high entries through Prisma and two moderate entries through BullMQ. npm proposed major upgrades. Assess compatibility and rerun the integration suite before adopting them. The scan did not establish runtime exploitability.
 
 ## Phase 2 dashboard
 

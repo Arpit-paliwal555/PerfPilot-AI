@@ -1,3 +1,9 @@
 # Model decisions
 
-No production model has been selected or called. Evaluate candidates on authorized examples for grounded findings, valid bounded patches, latency and cost. Record model ID, prompt revision, tool permissions and evaluation outcomes before enabling automated diagnosis. Only independent test and performance reports can establish improvement.
+## Phase 2 stabilization
+
+The observed npm, Prisma, queue and browser checks do not evaluate an AI model. No model-selection or performance conclusion follows from them. No production model was selected in this work.
+
+## Dashboard review of 3fb2069
+
+No production model decision was made in this review. The AI analysis route renders an empty state. The optimization component test supplies a labeled fixture, including a script tag to check text escaping. The review produced no model response, benchmark, token usage, cost or evidence of an effective optimization. The dashboard checks cannot support a model comparison.

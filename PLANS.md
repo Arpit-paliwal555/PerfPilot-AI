@@ -4,12 +4,15 @@ Each stage requires passing static checks, regression tests and reproducible evi
 
 1. **Foundation.** Build all workspaces, test live and degraded HTTP responses, validate Compose and demonstrate a real queued ping with local services.
 2. **GitHub App Authentication and Repository Onboarding.** In progress. The public dashboard, sign-in screen, theme settings, live status and empty workflow views are implemented. Authentication, repository access and selection remain pending. Acceptance criteria follow.
+   - **Dashboard review complete.** Eleven routes provide accessible navigation, theme controls and empty states. Typed repository cards, metrics, trends and patch views have no live business data source. Service checks distinguish confirmed failures from unknown responses.
+   - **Phase 2B next.** Complete the onboarding criteria below before displaying private data. Validate incoming records at runtime. Track the [security review](docs/security/dependency-audit.md) as dependencies change.
    - Integrate a GitHub App through Octokit. Verify user authorization state and webhook signatures. Use least-privilege, short-lived installation tokens on the server.
    - Discover accessible repositories with pagination. Before saving a selection, recheck repository ownership, installation membership and the signed-in user's permissions against GitHub using stable IDs.
    - Detect Next.js or React from manifests at an immutable commit without executing code. Reject unsupported and ambiguous repositories.
    - Add Prisma models and repeatable migrations for users, installations, repositories and their access relationships. Deduplicate selections and persist the selected commit.
    - Provide a repository selection interface with loading, empty, revoked, unsupported and error states.
    - Test successful onboarding and denials for cross-user selection, forged callbacks, ownership changes, expired tokens and revoked access. Verify migrations on a fresh database.
+   - Implement the [permission plan](#phase-2b-permission-plan) and test with a selected-repositories installation. Deny access after removal, suspension or transfer. Keep tokens and private keys out of logs, browser storage and job payloads.
 3. **Isolated execution.** Build a disposable runner with bounded CPU, memory, time, filesystem and egress. Prove cancellation, teardown and denial of host and credential access before running authorized project builds.
 4. **Baseline.** Queue a reproducible build and run Lighthouse CI and Playwright against a selected route. Store raw reports, browser version, settings, commit, traces and repeated measurements. Surface failed builds and incomplete runs explicitly.
 5. **Diagnosis.** Use OpenAI Agents SDK with read-only tools and schema validation. Link each finding to a measured diagnostic and source location. Reject unsupported conclusions and test prompt injection resistance.
@@ -18,3 +21,14 @@ Each stage requires passing static checks, regression tests and reproducible evi
 8. **Verification.** Rerun identical audits under controlled conditions. Compare medians across at least three runs per variant against predefined improvement and regression budgets. Mark noisy or insufficient evidence inconclusive. Display measured results and diff using shadcn/ui and Recharts.
 9. **Draft PR.** Require explicit approval, fresh authorization and unchanged base commit. Push a dedicated branch, open one draft PR with measurements, limitations and tests, and handle retries without duplicates.
 10. **Demo and release.** Exercise the full flow on an authorized sample, including failure and revocation paths. Verify retention cleanup, rate limits, cost caps and replayable CI evidence. Publish setup, demo instructions and known limitations.
+
+## Phase 2B permission plan
+
+| Operation | Minimum repository access | When |
+| --- | --- | --- |
+| [List accessible repositories](https://docs.github.com/en/rest/apps/installations#list-repositories-accessible-to-the-user-access-token) | Metadata read, included for GitHub Apps | Phase 2B |
+| [Read manifests and source](https://docs.github.com/en/rest/repos/contents#get-repository-content) | Contents read | Phase 2B |
+| [Create an optimization branch](https://docs.github.com/en/rest/git/refs#create-a-reference) and push ordinary file changes | Contents write | Future approved branch step |
+| [Open a draft PR](https://docs.github.com/en/rest/pulls/pulls#create-a-pull-request) from an existing branch | Pull requests write | Future approved PR step |
+
+Use the signed-in user's installation repositories and confirm installation access independently. Check stable repository and owner IDs, effective user permissions and the selected commit on the server. Scope installation tokens to the chosen repository and required permissions. Verify OAuth state, authenticate webhook payloads, deduplicate delivery IDs and invalidate stale grants. Do not request organization administration, member lists, workflows, secrets or Actions access. Keep workflow file changes out of scope. Reauthorize before expanding permissions. No automatic merges.

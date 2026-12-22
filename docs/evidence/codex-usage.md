@@ -1,5 +1,11 @@
 # Codex usage
 
+Playwright console monitoring identified a missing favicon. Codex added the existing brand mark as an App Router icon and verified the rebuilt site in Chrome at all four widths.
+
+During Phase 2 stabilization Codex inspected npm audit JSON, installed paths, registry metadata, GitHub advisories and GitHub App endpoint documentation. It applied scoped Prisma configuration overrides, migrated both queue consumers to BullMQ 6, moved the diagnostic test to the API workspace and expanded Playwright coverage. See the [dependency audit](../security/dependency-audit.md) and [validation record](../development/progress.md). No application repository was onboarded.
+
+During review of 3fb2069, Codex checked the dashboard against AGENTS.md and PLANS.md, inspected server fetches, storage and diff rendering, and reviewed npm audit results. Codex corrected status classification and shared theme feedback, added regression coverage and ran the local checks recorded in [development progress](../development/progress.md). No GitHub operations or model evaluations were performed.
+
 For the dashboard milestone, Codex inspected the existing HTTP endpoints and Next.js conventions, implemented eleven views, added typed display components and tests, and inspected local Chrome screenshots. Component fixtures stay in tests. Only service status uses live backend data. No repository code was fetched or evaluated.
 
 Codex inspected the empty repository, queried npm metadata, reviewed framework documentation, authored the workspace, status UI, HTTP checks, worker, tests, workflow and documentation, and ran local checks. See [progress](../development/progress.md) for observed results. No external repository was processed.

@@ -11,6 +11,7 @@
   "dependencies": {
     "@perfpilot/shared": "*",
     "@perfpilot/config": "*",
-    "bullmq": "^5"
+    "bullmq": "6.9.0",
+    "ioredis": "^5.11.1"
   }
 }

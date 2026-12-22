@@ -1,5 +1,9 @@
 # Engineering conventions
 
+- For dependency fixes, compare the lockfile with the installed tree and run npm audit with and without --omit=dev. Document advisory IDs, actual paths, compatibility checks and remaining risk. Avoid forced audit upgrades. Review scoped overrides whenever a parent changes.
+- After a dashboard build, run npm run test:browser. Keep offline status scenarios separate from the live npm run test:services check. Treat console errors as failures.
+- Keep Phase 2B GitHub access read-only. Verify both the installation and user can access the selected repository. Future branch and PR writes require separate permission review and explicit approval.
+
 - Work from the root with npm workspaces. Commit the lockfile. Keep strict TypeScript enabled. Validate untrusted input at runtime and keep browser-safe DTOs in packages/shared. Keep credentials and server configuration outside browser bundles.
 - Separate HTTP transport, domain logic and job processing. Use named errors, sanitized JSON logs and bounded waits. Handle retries idempotently. Add dependencies only for an implemented use case.
 - Run npm run lint, npm run typecheck, npm test and npm run build. Add regression tests for success, authorization failures, timeouts and malformed inputs as applicable. Run npm run test:services for queue and database changes. Record skipped checks and their blockers.

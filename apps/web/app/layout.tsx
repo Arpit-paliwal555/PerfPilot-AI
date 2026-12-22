@@ -1,5 +1,6 @@
 import "@fontsource-variable/geist/index.css";
 import "./globals.css";
+import { ThemeProvider } from "../components/theme";
 export const metadata = {
   title: {
     default: "PerfPilot AI — Web performance engineering",
@@ -21,7 +22,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <a className="skip" href="#main">
           Skip to content
         </a>
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

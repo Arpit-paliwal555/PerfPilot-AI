@@ -8,6 +8,60 @@ import {
   Repositories,
 } from "../apps/web/components/panels";
 import { Performance } from "../apps/web/components/performance";
+import { check } from "../apps/web/components/status";
+
+test("status fixtures require matching API identity, response code and body", async () => {
+  const ok = { service: "api", status: "ok" };
+  const down = { service: "api", status: "unavailable" };
+  assert.equal(await check("/health", async () => Response.json(ok)), "Online");
+  assert.equal(
+    await check("/ready", async () => Response.json(down, { status: 503 })),
+    "Unavailable",
+  );
+  for (const response of [
+    new Response("invalid JSON"),
+    Response.json(null),
+    Response.json({ service: "web", status: "ok" }),
+    Response.json(down),
+    Response.json(ok, { status: 503 }),
+  ]) {
+    assert.equal(await check("/ready", async () => response), "Unknown");
+  }
+});
+
+test(
+  "readiness timeout is inconclusive and redirects are disabled",
+  { timeout: 2000 },
+  async () => {
+    let aborted = false;
+    let redirect: RequestRedirect | undefined;
+    const state = await check(
+      "/ready",
+      async (_, init) => {
+        redirect = init?.redirect;
+        return new Promise<Response>((_, reject) => {
+          const timer = setTimeout(
+            () => reject(new Error("fixture deadline")),
+            500,
+          );
+          init?.signal?.addEventListener(
+            "abort",
+            () => {
+              clearTimeout(timer);
+              aborted = true;
+              reject(new Error("fixture timeout"));
+            },
+            { once: true },
+          );
+        });
+      },
+      10,
+    );
+    assert.equal(aborted, true);
+    assert.equal(redirect, "error");
+    assert.equal(state, "Unknown");
+  },
+);
 
 test("empty workspace renders no invented metrics or connected projects", () => {
   const html = render(h(Performance, {}));

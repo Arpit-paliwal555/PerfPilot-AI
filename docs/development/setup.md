@@ -1,5 +1,7 @@
 # Local development
 
+The Playwright server deliberately uses an unreachable API origin to test offline behavior at 320, 375, 768 and 1440 pixels. Run npm run test:services against the development API and worker for the live dependency check.
+
 Open / for the landing page and /dashboard for the workspace. Check service availability under Settings. Sign-in is unavailable. Theme preferences persist in the current browser when storage is enabled.
 
 For browser tests, run npm run build first. Install Chromium with `npx playwright install chromium` or set `$env:BROWSER_CHANNEL = 'chrome'` in PowerShell for installed Chrome. Run `npm run test:browser` from the root. Playwright starts the built web app on loopback port 3100. Navigation tests work without the API. Start the API and Compose services separately for live readiness.

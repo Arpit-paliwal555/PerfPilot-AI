@@ -2,17 +2,34 @@ import { apiOrigin } from "../api-origin";
 import { Panel } from "./panels";
 import { Button } from "./ui/button";
 import { RefreshCw } from "lucide-react";
-async function check(path: string) {
+type CheckResult = "Online" | "Unavailable" | "Unknown";
+
+export async function check(
+  path: "/health" | "/ready",
+  request: typeof fetch = fetch,
+  timeoutMs = 4000,
+): Promise<CheckResult> {
   try {
-    const res = await fetch(new URL(path, apiOrigin()), {
+    const res = await request(new URL(path, apiOrigin()), {
       cache: "no-store",
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(timeoutMs),
       redirect: "error",
     });
-    const body = await res.json();
-    return res.ok && body?.service === "api" && body?.status === "ok";
+    const body: unknown = await res.json();
+    if (
+      !body ||
+      typeof body !== "object" ||
+      !("service" in body) ||
+      body.service !== "api" ||
+      !("status" in body)
+    )
+      return "Unknown";
+    if (res.status === 200 && body.status === "ok") return "Online";
+    if (res.status === 503 && body.status === "unavailable")
+      return "Unavailable";
+    return "Unknown";
   } catch {
-    return false;
+    return "Unknown";
   }
 }
 export async function Status() {
@@ -23,11 +40,8 @@ export async function Status() {
         <dl className="divide-y">
           {[
             ["Web server", "Online"],
-            ["API", api ? "Online" : "Unavailable"],
-            [
-              "PostgreSQL and Redis",
-              ready ? "Online" : api ? "Unavailable" : "Unknown",
-            ],
+            ["API", api],
+            ["PostgreSQL and Redis", ready],
           ].map(([name, state]) => (
             <div
               className="flex flex-wrap justify-between gap-2 py-3 text-sm"
@@ -45,9 +59,11 @@ export async function Status() {
           ))}
         </dl>
         <p className="my-4 text-sm">
-          {ready && api
+          {ready === "Online" && api === "Online"
             ? "The API and its dependencies responded."
-            : "Check the API and Docker services, then refresh."}
+            : ready === "Unavailable"
+              ? "The API reported a failed readiness check. Check the services and refresh."
+              : "Some checks could not be confirmed. Check the API connection and refresh."}
         </p>
         <form>
           <Button variant="outline" type="submit">

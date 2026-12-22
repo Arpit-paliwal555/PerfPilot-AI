@@ -2,8 +2,9 @@
   "name": "perfpilot-ai",
   "private": true,
   "overrides": {
-    "bullmq@5.81.6": {
-      "semver": "7.8.6"
+    "@prisma/config@6.19.3": {
+      "deepmerge-ts": "8.0.3",
+      "effect": "3.22.6"
     }
   },
   "workspaces": [
@@ -25,7 +26,7 @@
     "build": "npm run libs && npm run build --workspaces --if-present",
     "services": "docker compose -f infra/docker/compose.yaml",
     "format": "prettier --write .",
-    "test:services": "tsx --env-file-if-exists=.env tests/services.ts"
+    "test:services": "tsx --env-file-if-exists=.env apps/api/tests/services.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9",
