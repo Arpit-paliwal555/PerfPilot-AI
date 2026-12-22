@@ -151,7 +151,7 @@ export function githubRouter(
   });
   router.post(
     "/disconnect",
-    express.json({ limit: "2kb" }),
+    express.json({ limit: "2kb", inflate: false }),
     async (req, res) => {
       const session = await requireSession(req);
       const choice = z
@@ -208,7 +208,7 @@ export function githubRouter(
   });
   router.post(
     "/repositories",
-    express.json({ limit: "2kb" }),
+    express.json({ limit: "2kb", inflate: false }),
     async (req, res) => {
       const session = await requireSession(req);
       const wanted = selection.parse(req.body);
@@ -226,6 +226,16 @@ export function githubRouter(
       _next: NextFunction,
     ) => {
       void _next;
+      if (error instanceof Error && "type" in error) {
+        if (error.type === "entity.too.large") {
+          res.status(413).json({ error: 413 });
+          return;
+        }
+        if (error.type === "encoding.unsupported" || error.type === "charset.unsupported") {
+          res.status(415).json({ error: 415 });
+          return;
+        }
+      }
       const status =
         error instanceof AccessError
           ? error.status

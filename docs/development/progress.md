@@ -57,3 +57,7 @@ Reference material consulted includes [Next.js installation](https://nextjs.org/
 ## 2026-12-23 Phase 3 local verification
 
 Applied the persistence migration and checked migration status. Lint, type checking, production builds, 23 automated tests and six Chrome tests passed. Local API readiness, Redis worker processing and PostgreSQL onboarding passed. GitHub App credentials were absent. Live callback, installation permissions, private source access and webhook delivery remain unverified.
+
+## 2026-12-23 Phase 3 review of 1e700e4
+
+Repository disconnect and logout now record events only for deleted records. Express rejects oversized JSON with 413 and unsupported encodings with 415. Regression checks cover disconnect retries, cross-user requests and rejected bodies. Lint, typecheck and build passed. All 23 automated tests and 6 Chrome tests passed. The live local API readiness, worker probe and onboarding database fixture passed. GitHub returned no live test results because the local session endpoint reported configured=false. Pending OAuth state remains process-local.

@@ -73,7 +73,8 @@ export function githubStore(db: PrismaClient) {
       await db.$transaction(async (tx) => {
         const session = await tx.githubSession.findUnique({ where: { id } });
         if (!session) return;
-        await tx.githubSession.deleteMany({ where: { id } });
+        const deleted = await tx.githubSession.deleteMany({ where: { id } });
+        if (!deleted.count) return;
         await tx.integrationEvent.create({
           data: { action: "logout", actorId: session.userId },
         });
@@ -81,7 +82,10 @@ export function githubStore(db: PrismaClient) {
     },
     async disconnect(userId: string, repositoryId?: string) {
       await db.$transaction(async (tx) => {
-        await tx.selection.deleteMany({ where: { userId, repositoryId } });
+        const deleted = await tx.selection.deleteMany({
+          where: { userId, repositoryId },
+        });
+        if (repositoryId && !deleted.count) return;
         if (!repositoryId) {
           await tx.githubSession.deleteMany({ where: { userId } });
           await tx.user.update({

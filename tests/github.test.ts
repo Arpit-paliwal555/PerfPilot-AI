@@ -427,6 +427,19 @@ test("OAuth state and PKCE binding, session isolation, origin enforcement, signe
     403,
   );
   assert.equal((await remove({})).status, 400);
+  assert.equal((await remove({ repositoryId: "1".repeat(3000) })).status, 413);
+  const compressed = await fetch(base + "/disconnect", {
+    method: "POST",
+    headers: {
+      origin: config.web,
+      cookie,
+      "content-type": "application/json",
+      "content-encoding": "gzip",
+    },
+    body: "{}",
+  });
+  assert.equal(compressed.status, 415);
+  assert.equal(disconnected, "");
   assert.equal(
     (await remove({ repositoryId: "20", userId: "42" })).status,
     400,

@@ -17,3 +17,7 @@ The foundation review checked tracked files, workspace inheritance, package engi
 ## 2026-12-23 Phase 3
 
 Codex extended the existing GitHub flow with persistent encrypted sessions, controlled repository selection, bounded source reads, disconnect controls and pipeline storage. Ran npm run migrate, lint, typecheck, build, test:services, test:browser and npm test. The local session endpoint returned configured=false. Browser onboarding used intercepted responses.
+
+## 2026-12-23 Phase 3 review
+
+Codex compared the onboarding implementation with AGENTS.md and PLANS.md, corrected audit event handling and JSON parsing errors and extended tests/github.test.ts and apps/api/tests/onboarding.ts. Ran npm test, npm run lint, npm run typecheck, npm run build, npm run test:services and npm run test:browser with Chrome. All passed locally. GitHub provider and browser onboarding used fixtures.

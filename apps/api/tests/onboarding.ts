@@ -41,6 +41,13 @@ async function verify() {
     await store.disconnect(key + "other", key);
     assert.equal((await store.read(key, [item])).selected.length, 1);
     await store.disconnect(key, key);
+    await store.disconnect(key, key);
+    assert.equal(
+      await db.integrationEvent.count({
+        where: { repositoryId: key, action: "repository.disconnect" },
+      }),
+      1,
+    );
     assert.equal((await store.read(key, [item])).selected.length, 0);
     await store.save(key, item, sid);
     const audit = await db.audit.create({
