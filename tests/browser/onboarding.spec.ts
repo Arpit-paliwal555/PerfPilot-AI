@@ -48,6 +48,16 @@ test("fixture session filters, connects and opens an immutable revision", async 
   await page.getByRole("link", { name: /View revision/ }).click();
   await expect(page.getByText("Commit " + selected.commit)).toBeVisible();
   await expect(page.getByText("Not audited")).toBeVisible();
+  await page.route("**/api/github/disconnect", (route) => {
+    expect(route.request().postDataJSON()).toEqual({ repositoryId: "51" });
+    saved = false;
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto("/dashboard/repositories");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Disconnect fixture/site" }).click();
+  await expect(page.getByText("Disconnected fixture/site")).toBeVisible();
+  await expect(page.getByRole("link", { name: /View revision/ })).toHaveCount(0);
 });
 
 test("fixture access changes show unsupported and revoked states", async ({

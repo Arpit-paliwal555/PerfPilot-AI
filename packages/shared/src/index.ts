@@ -13,6 +13,11 @@ export type GitHubRepository = {
 export type SelectedRepository = GitHubRepository & {
   framework: RepositorySummary["framework"];
   commit: string;
+  sourcePaths?: string[];
+  defaultBranch?: string;
+  isPrivate?: boolean;
+  accountType?: string;
+  repositorySelection?: string;
 };
 export type GitHubSession = {
   configured: boolean;

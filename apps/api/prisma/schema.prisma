@@ -7,22 +7,44 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model GithubUser {
-  id         String      @id
+model User {
+  status     IntegrationStatus @default(ACTIVE)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @default(now()) @updatedAt
+  sessions   GithubSession[]
+  audits     Audit[]
+  id         String            @id
   login      String
   selections Selection[]
+
+  @@map("GithubUser")
 }
 
-model Installation {
-  id           String       @id
-  ownerId      String
-  repositories Repository[]
+model GitHubInstallation {
+  status              IntegrationStatus @default(ACTIVE)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @default(now()) @updatedAt
+  ownerLogin          String?
+  accountType         String?
+  repositorySelection String?
+  id                  String            @id
+  ownerId             String
+  repositories        Repository[]
+
+  @@index([ownerId])
+  @@map("Installation")
 }
 
 model Repository {
-  id             String       @id
+  status         IntegrationStatus  @default(ACTIVE)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @default(now()) @updatedAt
+  defaultBranch  String?
+  isPrivate      Boolean?
+  audits         Audit[]
+  id             String             @id
   installationId String
-  installation   Installation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  installation   GitHubInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
   name           String
   selections     Selection[]
 
@@ -32,7 +54,9 @@ model Repository {
 model Selection {
   userId       String
   repositoryId String
-  user         GithubUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourcePaths  String[]   @default([])
+  createdAt    DateTime   @default(now())
   repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
   commit       String
   framework    String
@@ -45,4 +69,218 @@ model Selection {
 model WebhookDelivery {
   id         String   @id
   receivedAt DateTime @default(now())
+}
+
+enum IntegrationStatus {
+  ACTIVE
+  REVOKED
+}
+
+enum RunStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum PRStatus {
+  PENDING
+  DRAFT
+  OPEN
+  CLOSED
+  MERGED
+  FAILED
+}
+
+model GithubSession {
+  id          String   @id
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sealedToken Bytes
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model IntegrationEvent {
+  id             String   @id @default(cuid())
+  action         String
+  actorId        String?
+  repositoryId   String?
+  installationId String?
+  deliveryId     String?  @unique
+  createdAt      DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([repositoryId, createdAt])
+  @@index([installationId, createdAt])
+}
+
+model Audit {
+  id           String           @id @default(cuid())
+  status       RunStatus        @default(PENDING)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @default(now()) @updatedAt
+  userId       String?
+  user         User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  repositoryId String?
+  repository   Repository?      @relation(fields: [repositoryId], references: [id], onDelete: SetNull)
+  commit       String           @db.Char(40)
+  score        Int?
+  reportRef    String?
+  findings     AuditFinding[]
+  executions   AgentExecution[]
+
+  @@index([repositoryId, createdAt])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model AuditFinding {
+  id        String       @id @default(cuid())
+  status    RunStatus    @default(PENDING)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @default(now()) @updatedAt
+  auditId   String
+  audit     Audit        @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  rule      String
+  severity  Severity
+  summary   String
+  analyses  AIAnalysis[]
+
+  @@index([auditId, severity])
+  @@index([status, createdAt])
+}
+
+model AIAnalysis {
+  id            String         @id @default(cuid())
+  status        RunStatus      @default(PENDING)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @default(now()) @updatedAt
+  findingId     String
+  finding       AuditFinding   @relation(fields: [findingId], references: [id], onDelete: Cascade)
+  model         String
+  explanation   String?
+  optimizations Optimization[]
+
+  @@index([findingId, createdAt])
+  @@index([status, createdAt])
+}
+
+model Optimization {
+  id         String      @id @default(cuid())
+  status     RunStatus   @default(PENDING)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @default(now()) @updatedAt
+  analysisId String
+  analysis   AIAnalysis  @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  summary    String
+  patches    CodePatch[]
+
+  @@index([analysisId, createdAt])
+  @@index([status, createdAt])
+}
+
+model CodePatch {
+  id             String            @id @default(cuid())
+  status         RunStatus         @default(PENDING)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @default(now()) @updatedAt
+  optimizationId String
+  optimization   Optimization      @relation(fields: [optimizationId], references: [id], onDelete: Cascade)
+  revision       Int
+  artifactRef    String
+  tests          TestRun[]
+  verifications  VerificationRun[]
+  pullRequest    PullRequest?
+
+  @@unique([optimizationId, revision])
+  @@index([status, createdAt])
+}
+
+model TestRun {
+  id        String    @id @default(cuid())
+  status    RunStatus @default(PENDING)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now()) @updatedAt
+  patchId   String
+  patch     CodePatch @relation(fields: [patchId], references: [id], onDelete: Cascade)
+  suite     String
+  exitCode  Int?
+  reportRef String?
+
+  @@index([patchId, createdAt])
+  @@index([status, createdAt])
+}
+
+model VerificationRun {
+  id             String    @id @default(cuid())
+  status         RunStatus @default(PENDING)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now()) @updatedAt
+  patchId        String
+  patch          CodePatch @relation(fields: [patchId], references: [id], onDelete: Cascade)
+  baselineScore  Int?
+  candidateScore Int?
+  reportRef      String?
+
+  @@index([patchId, createdAt])
+  @@index([status, createdAt])
+}
+
+model PullRequest {
+  id        String    @id @default(cuid())
+  status    PRStatus  @default(PENDING)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now()) @updatedAt
+  patchId   String    @unique
+  patch     CodePatch @relation(fields: [patchId], references: [id], onDelete: Restrict)
+  branch    String
+  githubId  String?   @unique
+  number    Int?
+
+  @@index([status, createdAt])
+}
+
+model AgentExecution {
+  id         String          @id @default(cuid())
+  status     RunStatus       @default(PENDING)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @default(now()) @updatedAt
+  auditId    String
+  audit      Audit           @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  agent      String
+  startedAt  DateTime?
+  finishedAt DateTime?
+  usage      ModelUsageLog[]
+
+  @@index([auditId, createdAt])
+  @@index([status, createdAt])
+}
+
+model ModelUsageLog {
+  id           String         @id @default(cuid())
+  status       RunStatus      @default(PENDING)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @default(now()) @updatedAt
+  executionId  String
+  execution    AgentExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  model        String
+  requestId    String?        @unique
+  inputTokens  Int?
+  outputTokens Int?
+  costUsd      Decimal?       @db.Decimal(16, 8)
+
+  @@index([executionId, createdAt])
+  @@index([status, createdAt])
 }

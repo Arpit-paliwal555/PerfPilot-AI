@@ -1,6 +1,6 @@
 # PerfPilot AI
 
-A solo hackathon project for measuring and improving authorized Next.js and React applications. The dashboard supports optional GitHub App sign-in, read-only repository discovery and selection at an immutable commit. Performance audits, AI edits and draft PRs are planned.
+A solo hackathon project for measuring and improving authorized Next.js and React applications. The dashboard supports optional [GitHub App sign-in](docs/integrations/github.md), encrypted persistent sessions, local disconnect, read-only repository discovery and selection at an immutable commit. Performance audits, AI edits and draft PRs are planned.
 
 Use Node 22.17+ on the 22.x line, npm 10 and Docker Compose.
 

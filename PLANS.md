@@ -13,7 +13,9 @@ Each stage requires passing static checks, regression tests and reproducible evi
    - Provide a repository selection interface with loading, empty, revoked, unsupported and error states.
    - Test successful onboarding and denials for cross-user selection, forged callbacks, ownership changes, expired tokens and revoked access. Verify migrations on a fresh database.
    - Implement the [permission plan](#phase-2b-permission-plan) and test with a selected-repositories installation. Deny access after removal, suspension or transfer. Keep tokens and private keys out of logs, browser storage and job payloads.
-3. **Isolated execution.** Build a disposable runner with bounded CPU, memory, time, filesystem and egress. Prove cancellation, teardown and denial of host and credential access before running authorized project builds.
+3. **Persistent GitHub onboarding.** Store encrypted sessions and pipeline relations, verify owner or admin control, read bounded revision files and support local disconnect. Local checks cover fixtures. Live acceptance remains open under [onboarding](docs/integrations/github.md).
+
+3B. **Isolated execution.** Build a disposable runner with bounded CPU, memory, time, filesystem and egress. Prove cancellation, teardown and denial of host and credential access before running authorized project builds.
 4. **Baseline.** Queue a reproducible build and run Lighthouse CI and Playwright against a selected route. Store raw reports, browser version, settings, commit, traces and repeated measurements. Surface failed builds and incomplete runs explicitly.
 5. **Diagnosis.** Use OpenAI Agents SDK with read-only tools and schema validation. Link each finding to a measured diagnostic and source location. Reject unsupported conclusions and test prompt injection resistance.
 6. **Patch.** Generate a small reviewable diff in an isolated checkout. Enforce path and size limits, reject secret and workflow changes and verify clean application to the selected commit.

@@ -35,6 +35,40 @@ export function Projects({
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
   const user = typeof account === "object" ? account.user : null;
+  async function disconnect(repo: SelectedRepository) {
+    if (
+      !window.confirm(
+        "Disconnect " + repo.name + " from your PerfPilot workspace?",
+      )
+    )
+      return;
+    setBusy(repo.id);
+    setError("");
+    setNotice("");
+    try {
+      const res = await fetch("/api/github/disconnect", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ repositoryId: repo.id }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (res.status === 401) window.location.replace("/auth?expired=1");
+      if (!res.ok) throw res.status;
+      setAccess(
+        (prev) =>
+          prev && {
+            ...prev,
+            selected: prev.selected.filter((item) => item.id !== repo.id),
+          },
+      );
+      setNotice("Disconnected " + repo.name);
+    } catch (code) {
+      setAccess(undefined);
+      setError(failure(Number(code)));
+    } finally {
+      setBusy("");
+    }
+  }
   useEffect(() => {
     if (!user) return;
     const controller = new AbortController();
@@ -173,6 +207,21 @@ export function Projects({
       )}
       {matching.map((repo) => (
         <div key={repo.id} className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-medium text-[var(--ok)]">
+              Connected
+            </span>
+            {mode !== "overview" && (
+              <Button
+                variant="outline"
+                disabled={!!busy}
+                aria-label={"Disconnect " + repo.name}
+                onClick={() => disconnect(repo)}
+              >
+                Disconnect
+              </Button>
+            )}
+          </div>
           <RepositoryCard
             repo={{
               name: repo.name,
@@ -183,7 +232,34 @@ export function Projects({
             }}
           />
           {mode === "details" ? (
-            <p className="break-all font-mono text-sm">Commit {repo.commit}</p>
+            <div className="space-y-2 break-all text-sm">
+              <p className="font-mono">Commit {repo.commit}</p>
+              <p>
+                Installation {repo.installationId} ·{" "}
+                {repo.accountType ?? "GitHub"} ·{" "}
+                {repo.repositorySelection ?? "Scope unknown"}
+              </p>
+              <p>
+                Branch {repo.defaultBranch ?? "Unknown"} ·{" "}
+                {repo.isPrivate === undefined
+                  ? "Visibility unknown"
+                  : repo.isPrivate
+                    ? "Private"
+                    : "Public"}
+              </p>
+              <p>Entry files read at connection</p>
+              {repo.sourcePaths?.length ? (
+                <ul>
+                  {repo.sourcePaths.map((file) => (
+                    <li key={file} className="font-mono">
+                      {file}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No supported entry files recorded.</p>
+              )}
+            </div>
           ) : (
             <Link
               className="accent text-sm underline"
@@ -198,8 +274,9 @@ export function Projects({
         <>
           <h3>Available repositories</h3>
           <p className="text-sm">
-            Grant read access on GitHub, then refresh. Connect a project to
-            check its root manifest and save its default branch revision.
+            Grant read access on GitHub, then refresh. Only repositories you own
+            or administer are listed. Connecting reads the root manifest and up
+            to three entry files at the default branch revision.
           </p>
           <label className="block text-sm">
             Filter repositories

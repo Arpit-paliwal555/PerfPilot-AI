@@ -1,26 +1,29 @@
 import { z } from "zod";
+import { readProject } from "./source";
 import type { GitHubRepository } from "@perfpilot/shared";
 import type { AppConfig } from "./config";
-import {
-  AccessError,
-  detectFramework,
-  type Provider,
-  type Session,
-} from "./domain";
+import { AccessError, type Provider, type Session } from "./domain";
 
 const id = z.number().int().positive().transform(String);
-const owner = z.object({ id, login: z.string().regex(/^[a-zA-Z0-9-]+$/) });
+const owner = z.object({
+  id,
+  login: z.string().regex(/^[a-zA-Z0-9-]+$/),
+  type: z.string().optional(),
+});
 const repository = z.object({
   id,
   owner,
   name: z.string().regex(/^[a-zA-Z0-9_.-]+$/),
-  permissions: z.object({ pull: z.boolean() }).optional(),
+  permissions: z
+    .object({ pull: z.boolean(), admin: z.boolean().optional() })
+    .optional(),
 });
 const installation = z.object({
   id,
   app_id: id,
   account: owner.nullable(),
   suspended_at: z.string().nullable(),
+  repository_selection: z.enum(["all", "selected"]).optional(),
 });
 const sha = z.string().regex(/^[a-f0-9]{40}$/);
 type RequestGitHub = (
@@ -28,6 +31,13 @@ type RequestGitHub = (
   route: string,
   params?: Record<string, unknown>,
 ) => Promise<unknown>;
+
+function controls(userId: string, repo: z.infer<typeof repository>) {
+  return (
+    repo.permissions?.pull === true &&
+    (repo.owner.id === userId || repo.permissions.admin === true)
+  );
+}
 
 export async function pages<T>(fetchPage: (page: number) => Promise<T[]>) {
   const all: T[] = [];
@@ -60,13 +70,14 @@ export function githubProvider(
       const status = typeof e === "object" && e && "status" in e ? e.status : 0;
       if (status === 401 || status === 403 || status === 429)
         throw new AccessError(status);
-      if (status === 404)
-        throw new AccessError(route.endsWith("/contents/{path}") ? 422 : 403);
+      if (status === 404) throw new AccessError(403);
+      if (status === 409 || status === 422) throw new AccessError(422);
       throw new AccessError(503);
     }
   };
   async function identity(token: string) {
-    return owner.parse(await request(token, "GET /user"));
+    const { id, login } = owner.parse(await request(token, "GET /user"));
+    return { id, login };
   }
   async function discover({ token, user }: Session) {
     const deadline = Date.now() + 15000;
@@ -104,7 +115,7 @@ export function githubProvider(
           ).repositories;
       });
       for (const repo of rows) {
-        if (repo.owner.id !== item.account.id || !repo.permissions?.pull)
+        if (repo.owner.id !== item.account.id || !controls(user.id, repo))
           continue;
         repos.push({
           id: repo.id,
@@ -155,12 +166,12 @@ export function githubProvider(
       const [account, name] = repo.name.split("/");
       const path = { owner: account, repo: name };
       const details = repository
-        .extend({ default_branch: z.string().min(1) })
+        .extend({ default_branch: z.string().min(1), private: z.boolean() })
         .parse(await request(session.token, "GET /repos/{owner}/{repo}", path));
       if (
         details.id !== repo.id ||
         details.owner.id !== repo.ownerId ||
-        !details.permissions?.pull ||
+        !controls(session.user.id, details) ||
         details.owner.login + "/" + details.name !== repo.name
       )
         throw new AccessError(403);
@@ -200,24 +211,21 @@ export function githubProvider(
             { ...path, branch: details.default_branch },
           ),
         ).object.sha;
-      const raw = await request(
-        grant.token,
-        "GET /repos/{owner}/{repo}/contents/{path}",
-        { ...path, path: "package.json", ref: commit },
+      const project = await readProject(commit, (route, params) =>
+        request(grant.token, "GET /repos/{owner}/{repo}/git/" + route, {
+          ...path,
+          ...params,
+        }),
       );
-      const file = z
-        .object({
-          type: z.literal("file"),
-          encoding: z.literal("base64"),
-          content: z.string().max(400000),
-          size: z.number().int().min(1).max(262144),
-        })
-        .safeParse(raw);
-      if (!file.success) throw new AccessError(422);
-      const framework = detectFramework(
-        Buffer.from(file.data.content, "base64").toString("utf8"),
-      );
-      return { ...repo, commit, framework };
+      return {
+        ...repo,
+        commit,
+        ...project,
+        defaultBranch: details.default_branch,
+        isPrivate: details.private,
+        accountType: current.account.type,
+        repositorySelection: current.repository_selection,
+      };
     },
   };
 }

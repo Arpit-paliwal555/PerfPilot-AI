@@ -7,6 +7,7 @@ export interface AppConfig {
   clientId: string;
   clientSecret: string;
   privateKey: string;
+  tokenKey: Buffer;
   webhookSecret: string;
   slug: string;
   web: string;
@@ -20,6 +21,7 @@ export function githubConfig(env = process.env): AppConfig | undefined {
     "GITHUB_PRIVATE_KEY_PATH",
     "GITHUB_WEBHOOK_SECRET",
     "GITHUB_APP_SLUG",
+    "GITHUB_TOKEN_KEY",
   ];
   if (!keys.some((key) => env[key])) return;
   try {
@@ -44,6 +46,13 @@ export function githubConfig(env = process.env): AppConfig | undefined {
     if (createPrivateKey(privateKey).asymmetricKeyType !== "rsa")
       throw new Error();
     return {
+      tokenKey: Buffer.from(
+        z
+          .string()
+          .regex(/^[0-9a-f]{64}$/i)
+          .parse(env.GITHUB_TOKEN_KEY),
+        "hex",
+      ),
       appId: z.coerce.number().int().positive().parse(env.GITHUB_APP_ID),
       clientId: z.string().min(1).parse(env.GITHUB_CLIENT_ID),
       clientSecret: z.string().min(1).parse(env.GITHUB_CLIENT_SECRET),

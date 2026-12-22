@@ -7,7 +7,7 @@ async function forward(req: NextRequest, context: Context) {
   const allowed =
     req.method === "GET"
       ? ["session", "start", "repositories"]
-      : ["logout", "repositories"];
+      : ["logout", "repositories", "disconnect"];
   if (!allowed.includes(action)) return new Response(null, { status: 404 });
   const headers = new Headers();
   const session = req.cookies.get("pp_session")?.value;
@@ -18,7 +18,7 @@ async function forward(req: NextRequest, context: Context) {
     const origin = req.headers.get("origin");
     if (!origin) return new Response(null, { status: 403 });
     headers.set("origin", origin);
-    if (action === "repositories") {
+    if (action === "repositories" || action === "disconnect") {
       if (
         !req.headers.get("content-type")?.startsWith("application/json") ||
         Number(req.headers.get("content-length") ?? Infinity) > 2048

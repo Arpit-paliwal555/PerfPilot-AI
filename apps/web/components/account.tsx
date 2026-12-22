@@ -45,13 +45,29 @@ export function SignIn() {
   const state = useAccount();
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
-  async function logout() {
+  async function logout(disconnect = false) {
+    if (
+      disconnect &&
+      !window.confirm(
+        "Disconnect GitHub from PerfPilot? This removes all your connected repositories and signs you out on every device. The GitHub App stays installed.",
+      )
+    )
+      return;
     setBusy(true);
     try {
-      const res = await fetch("/api/github/logout", {
-        method: "POST",
-        signal: AbortSignal.timeout(10000),
-      });
+      const res = await fetch(
+        disconnect ? "/api/github/disconnect" : "/api/github/logout",
+        {
+          method: "POST",
+          ...(disconnect
+            ? {
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ account: true }),
+              }
+            : {}),
+          signal: AbortSignal.timeout(10000),
+        },
+      );
       if (!res.ok) throw new Error();
       window.location.replace("/auth");
     } catch {
@@ -71,13 +87,21 @@ export function SignIn() {
           disabled={busy}
           variant="outline"
           className="w-full"
-          onClick={logout}
+          onClick={() => logout()}
         >
           Sign out
         </Button>
+        <Button
+          disabled={busy}
+          variant="ghost"
+          className="my-2 w-full"
+          onClick={() => logout(true)}
+        >
+          Disconnect GitHub
+        </Button>
         {failed && (
           <p role="alert">
-            Couldn’t sign out. Check your connection and retry.
+            Couldn’t update the connection. Check your connection and retry.
           </p>
         )}
       </>
@@ -97,7 +121,7 @@ export function SignIn() {
       {typeof state === "object" && state.configured ? (
         <form action="/api/github/start" method="get">
           <Button className="my-6 w-full" type="submit">
-            Continue with GitHub
+            Connect GitHub
           </Button>
         </form>
       ) : (

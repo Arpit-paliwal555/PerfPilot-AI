@@ -13,3 +13,7 @@ For the dashboard milestone, Codex inspected the existing HTTP endpoints and Nex
 Codex inspected the empty repository, queried npm metadata, reviewed framework documentation, authored the workspace, status UI, HTTP checks, worker, tests, workflow and documentation, and ran local checks. See [progress](../development/progress.md) for observed results. No external repository was processed.
 
 The foundation review checked tracked files, workspace inheritance, package engine and peer ranges, npm advisories, install scripts and ignore rules. It added configuration validation and expanded the Phase 2 acceptance criteria. No GitHub App integration was implemented.
+
+## 2026-12-23 Phase 3
+
+Codex extended the existing GitHub flow with persistent encrypted sessions, controlled repository selection, bounded source reads, disconnect controls and pipeline storage. Ran npm run migrate, lint, typecheck, build, test:services, test:browser and npm test. The local session endpoint returned configured=false. Browser onboarding used intercepted responses.
