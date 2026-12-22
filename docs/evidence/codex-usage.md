@@ -21,3 +21,7 @@ Codex extended the existing GitHub flow with persistent encrypted sessions, cont
 ## 2026-12-23 Phase 3 review
 
 Codex compared the onboarding implementation with AGENTS.md and PLANS.md, corrected audit event handling and JSON parsing errors and extended tests/github.test.ts and apps/api/tests/onboarding.ts. Ran npm test, npm run lint, npm run typecheck, npm run build, npm run test:services and npm run test:browser with Chrome. All passed locally. GitHub provider and browser onboarding used fixtures.
+
+## 2026-12-23 Phase 4
+
+Codex implemented the API, migration, worker, Docker runner, dashboard and tests. Ran Prisma generation and migration, Docker image build, npm test, lint, typecheck, build, test:browser, test:services and test:audit. An accidental local dependency was removed from the isolated lockfile. Corrected worker initialization order and a PostgreSQL JSON comparison differing by one floating-point step. The final browser test submitted the bundled timer, verified denial and duplicate handling, decrypted the report and checked displayed blocking time. The sample report remains local in .audit-evidence. Repository identity and GitHub access were fixtures.

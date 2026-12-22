@@ -138,6 +138,11 @@ model Audit {
   commit       String           @db.Char(40)
   score        Int?
   reportRef    String?
+  target       String?
+  sessionHash  String?
+  metrics      Json?
+  sealedReport Bytes?
+  failure      String?
   findings     AuditFinding[]
   executions   AgentExecution[]
 

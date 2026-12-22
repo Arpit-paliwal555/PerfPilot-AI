@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>PerfPilot sample</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{background:#141621;color:white;font:1.4rem system-ui;margin:12vw}button{padding:1rem;background:#acfbce;border:0;border-radius:1rem}</style>
+<main><h1>PerfPilot reading timer</h1><p>Set aside a minute for your next article.</p>
+<button id="start">Start a minute</button> <output id="time">60</output></main>
+<script>document.querySelector('button').onclick=function(){this.disabled=true;let n=60;const interval=setInterval(()=>{document.querySelector('output').value=--n;if(!n){clearInterval(interval);this.disabled=false}},1000)}</script></html>

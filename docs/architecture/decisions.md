@@ -8,3 +8,5 @@
 - Keep external integrations and chart dependencies out of the foundation until their inputs and permission boundaries exist.
 - BullMQ 6.9.0 includes semver 7.8.6 and a patched cron parser. Remove the old BullMQ 5 override. Both Redis consumers now declare ioredis. The service test lives under the API workspace to avoid relying on npm hoisting.
 - Keep the Prisma CLI and Client paired on 6.19.3 with narrowly scoped config overrides. See [dependency audit](../security/dependency-audit.md) for migration constraints.
+
+- Phase 4 measures a deployed URL without checking out repository code. Docker runs Node 24 and Lighthouse 13.9.1 from a separate lockfile. This keeps the host Node 22.17 workspace compatible. Isolated execution blocks third-party assets, so scores represent that constrained environment.

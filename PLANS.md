@@ -4,7 +4,7 @@ Each stage requires passing static checks, regression tests and reproducible evi
 
 1. **Foundation.** Build all workspaces, test live and degraded HTTP responses, validate Compose and demonstrate a real queued ping with local services.
 2. **GitHub App Authentication and Repository Onboarding.** Phase 2B implemented with local authorization fixtures, PostgreSQL migration checks and browser tests. Live GitHub acceptance is pending [App configuration](docs/development/github-app.md). The criteria below remain the acceptance checklist.
-   - **Dashboard review complete.** Eleven routes provide navigation, theme controls and empty states. Only authorized, connected projects have repository cards. Audits, trends and patches await real results.
+   - **Dashboard review complete.** Eleven routes provide navigation, theme controls and empty states. Only authorized, connected projects have repository cards. Lighthouse history is available for measured targets. Patches await real results.
    - **Before live use.** Verify the callback, signed webhook delivery, selected-repository installation, removal and cross-user denial on GitHub. Track the [security review](docs/security/dependency-audit.md) as dependencies change.
    - Integrate a GitHub App through Octokit. Verify user authorization state and webhook signatures. Use least-privilege, short-lived installation tokens on the server.
    - Discover accessible repositories with pagination. Before saving a selection, recheck repository ownership, installation membership and the signed-in user's permissions against GitHub using stable IDs.
@@ -16,7 +16,8 @@ Each stage requires passing static checks, regression tests and reproducible evi
 3. **Persistent GitHub onboarding.** Store encrypted sessions and pipeline relations, verify owner or admin control, read bounded revision files and support local disconnect. Local review passed for encrypted storage, permission fixtures, bounded source reads, disconnect event accuracy and request limits. Repeat acceptance with a real selected-repository installation before relying on live access. Live acceptance remains open under [onboarding](docs/integrations/github.md).
 
 3B. **Isolated execution.** Build a disposable runner with bounded CPU, memory, time, filesystem and egress. Prove cancellation, teardown and denial of host and credential access before running authorized project builds.
-4. **Baseline.** Queue a reproducible build and run Lighthouse CI and Playwright against a selected route. Store raw reports, browser version, settings, commit, traces and repeated measurements. Surface failed builds and incomplete runs explicitly.
+4. **Lighthouse URL audits.** Check repository and target authorization, queue an ID, run isolated Lighthouse, encrypt the report and show six lab metrics, progress and actionable findings. [Sample workflow](docs/testing/audit-tests.md) verified locally with a fixture identity. Live GitHub and public HTTPS acceptance remain open.
+4B. **Reproducible builds.** After the isolated execution milestone, verify deployed revisions, repeated runs, Lighthouse CI and trace retention.
 5. **Diagnosis.** Use OpenAI Agents SDK with read-only tools and schema validation. Link each finding to a measured diagnostic and source location. Reject unsupported conclusions and test prompt injection resistance.
 6. **Patch.** Generate a small reviewable diff in an isolated checkout. Enforce path and size limits, reject secret and workflow changes and verify clean application to the selected commit.
 7. **Tests.** Execute project checks and Playwright smoke tests for baseline and candidate. Preserve logs and exit codes. Missing or failing required checks prevent promotion.

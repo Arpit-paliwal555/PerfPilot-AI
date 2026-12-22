@@ -20,6 +20,7 @@ import { githubProvider } from "./provider";
 import type { Store } from "./store";
 import { validSignature, revocation } from "./webhook";
 import { sessionDigest } from "./credentials";
+import { auditRoutes, type AuditServices } from "../audits";
 
 const random = () => randomBytes(32).toString("base64url");
 const base = "/api/github";
@@ -42,6 +43,7 @@ export function githubRouter(
   store: Store,
   config?: AppConfig,
   source?: Provider,
+  audits?: AuditServices,
 ) {
   const router = express.Router();
   const sessionId = (req: Request) => sessionDigest(key(req, "pp_session"));
@@ -90,6 +92,17 @@ export function githubRouter(
     res.json(state);
   });
   if (!config || !provider) return router;
+  if (audits)
+    router.use(
+      auditRoutes(
+        audits,
+        store,
+        provider,
+        config.tokenKey,
+        requireSession,
+        sessionId,
+      ),
+    );
   router.get("/start", (_req, res) => {
     if (pending.size >= 1000) {
       res.sendStatus(429);
@@ -203,6 +216,35 @@ export function githubRouter(
     const session = await requireSession(req);
     const available = await limit(provider.discover(session));
     const result = await store.read(session.user.id, available);
+    if (audits && result.selected.length) {
+      const latest = await audits.db.audit.findMany({
+        where: {
+          userId: session.user.id,
+          target: { not: null },
+          repositoryId: { in: result.selected.map((r) => r.id) },
+        },
+        select: {
+          repositoryId: true,
+          commit: true,
+          createdAt: true,
+          score: true,
+          status: true,
+        },
+        orderBy: { createdAt: "desc" },
+        distinct: ["repositoryId", "commit"],
+      });
+      for (const repo of result.selected) {
+        const row = latest.find(
+          (r) => r.repositoryId === repo.id && r.commit === repo.commit,
+        );
+        if (row)
+          repo.latestAudit = {
+            createdAt: row.createdAt.toISOString(),
+            score: row.score,
+            status: row.status,
+          };
+      }
+    }
     await assertActive(req, session);
     res.json(result);
   });
@@ -231,7 +273,10 @@ export function githubRouter(
           res.status(413).json({ error: 413 });
           return;
         }
-        if (error.type === "encoding.unsupported" || error.type === "charset.unsupported") {
+        if (
+          error.type === "encoding.unsupported" ||
+          error.type === "charset.unsupported"
+        ) {
           res.status(415).json({ error: 415 });
           return;
         }

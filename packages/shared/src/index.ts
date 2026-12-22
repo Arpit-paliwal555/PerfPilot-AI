@@ -3,6 +3,25 @@ export function health(service: Health["service"], ready = true): Health {
   return { service, status: ready ? "ok" : "unavailable" };
 }
 export const queueName = "perfpilot-health";
+export const auditQueue = "perfpilot-lighthouse";
+export type LabMetrics = {
+  fcpMs: number;
+  lcpMs: number;
+  speedIndexMs: number;
+  tbtMs: number;
+  cls: number;
+};
+export type AuditView = {
+  id: string;
+  repositoryId: string | null;
+  commit: string;
+  createdAt: string;
+  status: "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED" | "CANCELLED";
+  score: number | null;
+  metrics: LabMetrics | null;
+  failure: string | null;
+  findings: { rule: string; severity: string; summary: string }[];
+};
 export type GitHubIdentity = { id: string; login: string };
 export type GitHubRepository = {
   id: string;
@@ -11,6 +30,7 @@ export type GitHubRepository = {
   name: string;
 };
 export type SelectedRepository = GitHubRepository & {
+  latestAudit?: Pick<AuditView, "status" | "createdAt" | "score">;
   framework: RepositorySummary["framework"];
   commit: string;
   sourcePaths?: string[];

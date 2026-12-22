@@ -19,3 +19,7 @@ Prisma mappings preserve existing identity tables. The database fixture exercise
 ## 2026-12-23 Phase 3 review
 
 The database fixture counted one repository.disconnect event after another user's attempt, the owner's removal and a retry. The HTTP test verified 413 and 415 before disconnect was called. These checks provide no evidence of live GitHub authorization, AI model quality, usage cost or performance improvement. No model selection changed.
+
+## 2026-12-23 Phase 4
+
+No AI model was called or selected. Lighthouse 13.9.1 measured the bundled timer. The final passing integration run reported score 98, FCP 736.084 ms, LCP 736.084 ms, Speed Index 820.972 ms, TBT 177 ms and CLS 0, rounded to three decimals. No supported failing findings were extracted. The sealed artifact was 33,305 bytes. An earlier passing run scored 77 on the same sample. This variability is not evidence of optimization. Positive finding extraction was exercised with a labeled fixture. No field INP was measured.

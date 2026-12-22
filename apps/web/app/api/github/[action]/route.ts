@@ -6,8 +6,8 @@ async function forward(req: NextRequest, context: Context) {
   const { action } = await context.params;
   const allowed =
     req.method === "GET"
-      ? ["session", "start", "repositories"]
-      : ["logout", "repositories", "disconnect"];
+      ? ["session", "start", "repositories", "audits"]
+      : ["logout", "repositories", "disconnect", "audits"];
   if (!allowed.includes(action)) return new Response(null, { status: 404 });
   const headers = new Headers();
   const session = req.cookies.get("pp_session")?.value;
@@ -18,7 +18,11 @@ async function forward(req: NextRequest, context: Context) {
     const origin = req.headers.get("origin");
     if (!origin) return new Response(null, { status: 403 });
     headers.set("origin", origin);
-    if (action === "repositories" || action === "disconnect") {
+    if (
+      action === "repositories" ||
+      action === "disconnect" ||
+      action === "audits"
+    ) {
       if (
         !req.headers.get("content-type")?.startsWith("application/json") ||
         Number(req.headers.get("content-length") ?? Infinity) > 2048
@@ -33,7 +37,13 @@ async function forward(req: NextRequest, context: Context) {
     "Referrer-Policy": "no-referrer",
   });
   try {
-    const res = await fetch(new URL("/api/github/" + action, apiOrigin()), {
+    const url = new URL("/api/github/" + action, apiOrigin());
+    if (action === "audits" && req.method === "GET")
+      url.searchParams.set(
+        "repositoryId",
+        req.nextUrl.searchParams.get("repositoryId") ?? "",
+      );
+    const res = await fetch(url, {
       method: req.method,
       headers,
       body,

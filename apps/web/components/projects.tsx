@@ -226,11 +226,29 @@ export function Projects({
             repo={{
               name: repo.name,
               framework: repo.framework,
-              lastAudit: null,
-              status: "Not audited",
-              score: null,
+              lastAudit: repo.latestAudit
+                ? new Date(repo.latestAudit.createdAt).toLocaleString()
+                : null,
+              status: repo.latestAudit
+                ? (
+                    {
+                      PENDING: "Queued",
+                      RUNNING: "Running",
+                      FAILED: "Failed",
+                      SUCCEEDED: "Completed",
+                      CANCELLED: "Failed",
+                    } as const
+                  )[repo.latestAudit.status]
+                : "Not audited",
+              score: repo.latestAudit?.score ?? null,
             }}
           />
+          <Link
+            className="accent block text-sm underline"
+            href={"/dashboard/audit?id=" + repo.id}
+          >
+            Audit performance
+          </Link>
           {mode === "details" ? (
             <div className="space-y-2 break-all text-sm">
               <p className="font-mono">Commit {repo.commit}</p>

@@ -1,14 +1,18 @@
 import { Heading } from "../../../components/panels";
-import { Performance } from "../../../components/performance";
+import { AuditPanel } from "../../../components/audit-panel";
 export const metadata = { title: "Performance audit" };
-export default function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ id?: string }>;
+}) {
   return (
     <>
       <Heading
         title="Performance audit"
-        description="Lighthouse metrics and field measurements when available."
+        description="Lighthouse lab measurements. Field INP requires real user data and is unavailable here."
       />
-      <Performance />
+      <AuditPanel id={(await searchParams).id} />
     </>
   );
 }

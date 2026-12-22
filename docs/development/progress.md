@@ -61,3 +61,7 @@ Applied the persistence migration and checked migration status. Lint, type check
 ## 2026-12-23 Phase 3 review of 1e700e4
 
 Repository disconnect and logout now record events only for deleted records. Express rejects oversized JSON with 413 and unsupported encodings with 415. Regression checks cover disconnect retries, cross-user requests and rejected bodies. Lint, typecheck and build passed. All 23 automated tests and 6 Chrome tests passed. The live local API readiness, worker probe and onboarding database fixture passed. GitHub returned no live test results because the local session endpoint reported configured=false. Pending OAuth state remains process-local.
+
+## 2026-12-23 Phase 4 measurement milestone
+
+Applied 202612230001_lighthouse. Added approved URL submission, session and ownership checks, BullMQ processing, isolated Chromium, encrypted artifacts, filtered history and six Lighthouse lab metrics. The local production build, lint, type checking, 28 automated tests, six Chrome tests, service probes and real sample audit passed. The service run exposed a compiled worker import-order failure, fixed and verified by rebuilding and starting the worker. Live GitHub and a public HTTPS deployment were unavailable. No repository checkout or AI execution occurred.

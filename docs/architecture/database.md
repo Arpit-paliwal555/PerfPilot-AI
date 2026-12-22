@@ -9,3 +9,7 @@ GithubSession stores a digest of the browser session identifier and an authentic
 Audit and AuditFinding represent measurements and issues. AIAnalysis and Optimization describe proposed changes. CodePatch represents a revision-specific patch. TestRun and VerificationRun capture testing and performance verification. PullRequest references a patch and restricts deletion of that patch. AgentExecution and ModelUsageLog track execution and usage. These tables provide storage only. No pipeline work is triggered by onboarding.
 
 See the [schema](../../apps/api/prisma/schema.prisma) for relation-specific deletion policies and indexes. The [migration](../../apps/api/prisma/migrations/202612220002_persistence/migration.sql) also enforces SQL checks. Use migrations to reproduce these constraints.
+
+## Phase 4
+
+The Lighthouse migration adds optional target, sessionHash, metrics, failure and sealedReport fields on Audit. A partial unique index allows one pending or running URL audit per user. The report is a private encrypted blob. Historical records may outlive selection removal. Restrict access to the database and backups.
