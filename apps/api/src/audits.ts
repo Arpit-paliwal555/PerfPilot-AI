@@ -61,17 +61,25 @@ export function auditRoutes(
         sessionHash: true,
         repositoryId: true,
         userId: true,
+        target: true,
         commit: true,
         status: true,
       },
     });
-    if (!run?.sessionHash || !run.repositoryId || run.status !== "RUNNING")
+    if (
+      !run?.sessionHash ||
+      !run.repositoryId ||
+      run.status !== "RUNNING" ||
+      !run.target ||
+      !approved(run.repositoryId, run.target)
+    )
       throw new AccessError(403);
     const session = await store.session(run.sessionHash, key);
     if (
       !session ||
       session.user.id !== run.userId ||
-      (await selected(session, run.repositoryId)).commit !== run.commit
+      (await selected(session, run.repositoryId)).commit !== run.commit ||
+      (await store.session(run.sessionHash, key))?.user.id !== run.userId
     )
       throw new AccessError(403);
     res.sendStatus(204);

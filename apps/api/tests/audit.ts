@@ -8,7 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { Queue, Worker } from "bullmq";
 import { PrismaClient } from "@prisma/client";
 import { settings } from "@perfpilot/config";
-import { auditKey, sampleUrl } from "@perfpilot/config/dist/audit";
+import { auditKey, sampleUrl, proof } from "@perfpilot/config/dist/audit";
 import { chromium } from "@playwright/test";
 import { createApp } from "../src/app";
 import { githubRouter } from "../src/github/router";
@@ -46,6 +46,7 @@ async function test() {
   const { connection } = settings();
   const queue = new Queue("sample-" + id, { connection });
   let authorized = true;
+  let logoutDuringDiscovery = false;
   const router = githubRouter(
     store,
     {
@@ -64,6 +65,7 @@ async function test() {
         return session;
       },
       async discover() {
+        if (logoutDuringDiscovery) await store.logout(sid);
         return authorized ? [repo] : [];
       },
       async inspect() {
@@ -110,6 +112,36 @@ async function test() {
     }
     await store.login(user, session, sid, tokenKey, "none");
     await store.save(id, repo, sid);
+    const pending = await db.audit.create({
+      data: {
+        userId: id,
+        repositoryId: id,
+        commit: repo.commit,
+        target: sampleUrl,
+        status: "RUNNING",
+        sessionHash: sid,
+      },
+    });
+    const check = () =>
+      fetch("http://127.0.0.1:4210/api/github/audit-check", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          origin: web,
+          "x-audit-proof": proof(pending.id),
+        },
+        body: JSON.stringify({ id: pending.id }),
+        signal: AbortSignal.timeout(10000),
+      });
+    assert.equal((await check()).status, 204);
+    process.env.AUDIT_TARGETS = "";
+    assert.equal((await check()).status, 403);
+    process.env.AUDIT_TARGETS = id + "=" + sampleUrl;
+    logoutDuringDiscovery = true;
+    assert.equal((await check()).status, 403);
+    logoutDuringDiscovery = false;
+    await db.audit.delete({ where: { id: pending.id } });
+    await store.login(user, session, sid, tokenKey, "none");
     await worker.waitUntilReady();
     const context = await browser.newContext();
     await context.addCookies([

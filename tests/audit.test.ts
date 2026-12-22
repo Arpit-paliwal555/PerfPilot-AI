@@ -56,6 +56,11 @@ const fixture = {
   lighthouseVersion: "fixture",
   categories: { performance: { score: 0 } },
   audits: {
+    "network-requests": {
+      details: {
+        items: [{ resourceType: "Document", url: target, statusCode: 200 }],
+      },
+    },
     ...Object.fromEntries(
       [
         "first-contentful-paint",
@@ -63,7 +68,10 @@ const fixture = {
         "speed-index",
         "total-blocking-time",
         "cumulative-layout-shift",
-      ].map((id, i) => [id, { id, numericValue: i }]),
+      ].map((id, i) => [
+        id,
+        { id, numericValue: i, scoreDisplayMode: "numeric" },
+      ]),
     ),
     "unused-javascript": {
       id: "unused-javascript",
@@ -93,6 +101,31 @@ test("Lighthouse fixture preserves zero, distinguishes lab metrics and extracts 
   assert.equal(parsed.findings[0]?.rule, "unused-javascript");
   assert.match(parsed.findings[0]!.summary, /5000 bytes/);
 });
+test("error pages and failed metrics cannot produce successful lab scores", () => {
+  for (const statusCode of [301, 404, 503, undefined]) {
+    const audits = {
+      ...fixture.audits,
+      "network-requests": {
+        details: {
+          items: [{ resourceType: "Document", url: target, statusCode }],
+        },
+      },
+    };
+    assert.throws(
+      () => parseReport({ ...fixture, audits }, target),
+      /document response/,
+    );
+  }
+  const audits = {
+    ...fixture.audits,
+    "speed-index": {
+      id: "speed-index",
+      numericValue: 0,
+      scoreDisplayMode: "error",
+    },
+  };
+  assert.throws(() => parseReport({ ...fixture, audits }, target));
+});
 test("incomplete, redirected and errored measurements never become scores", () => {
   for (const changes of [
     { audits: {} },
@@ -112,6 +145,7 @@ test("queue claims once, rejects malformed jobs and records sanitized failure", 
     else process.env.AUDIT_TARGETS = before;
   });
   const updates: unknown[] = [];
+  let createdAt = new Date(Date.now() - 121000);
   let called = 0;
   const db = {
     audit: {
@@ -122,7 +156,7 @@ test("queue claims once, rejects malformed jobs and records sanitized failure", 
       findUniqueOrThrow: async () => ({
         repositoryId: "5",
         target,
-        createdAt: new Date(),
+        createdAt,
       }),
     },
   } as unknown as PrismaClient;
@@ -132,6 +166,14 @@ test("queue claims once, rejects malformed jobs and records sanitized failure", 
     called++;
     throw new Error("private URL");
   };
+  await assert.rejects(
+    processAudit(db, job, async () => {}, run),
+    /Audit failed/,
+  );
+  assert.equal(called, 0);
+  assert.match(JSON.stringify(updates[1]), /Queue deadline exceeded/);
+  updates.length = 0;
+  createdAt = new Date();
   await assert.rejects(
     processAudit(db, job, async () => {}, run),
     /Audit failed/,

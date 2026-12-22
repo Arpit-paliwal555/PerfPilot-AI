@@ -25,3 +25,7 @@ Codex compared the onboarding implementation with AGENTS.md and PLANS.md, correc
 ## 2026-12-23 Phase 4
 
 Codex implemented the API, migration, worker, Docker runner, dashboard and tests. Ran Prisma generation and migration, Docker image build, npm test, lint, typecheck, build, test:browser, test:services and test:audit. An accidental local dependency was removed from the isolated lockfile. Corrected worker initialization order and a PostgreSQL JSON comparison differing by one floating-point step. The final browser test submitted the bundled timer, verified denial and duplicate handling, decrypted the report and checked displayed blocking time. The sample report remains local in .audit-evidence. Repository identity and GitHub access were fixtures.
+
+## 2026-12-23 Phase 4 review
+
+Codex reviewed AGENTS.md, PLANS.md, API authorization, worker lifecycle, target filtering, report parsing and retained sample evidence. Added regression coverage for rejected document responses, metric errors, stale queue jobs, withdrawn target approval and logout during discovery. Ran npm test and npm run lint, typecheck, build, test:browser, test:services and test:audit. All passed. The signed API fixture verified HTTP 204 for valid access and 403 for each authorization loss. Sample reports remain ignored by Git.

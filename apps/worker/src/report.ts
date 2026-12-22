@@ -26,9 +26,38 @@ export function parseReport(raw: unknown, target: string) {
       audits: z.record(z.string(), z.unknown()),
     })
     .parse(raw);
+  // A rendered HTTP error page can still produce valid paint timings.
+  const requests = z
+    .object({
+      details: z.object({
+        items: z.array(
+          z.object({
+            resourceType: z.string().optional(),
+            url: z.string().optional(),
+            statusCode: z.number().optional(),
+          }),
+        ),
+      }),
+    })
+    .parse(report.audits["network-requests"]);
+  const document = requests.details.items.find(
+    (item) => item.resourceType === "Document",
+  );
+  if (
+    document?.url !== target ||
+    document.statusCode === undefined ||
+    document.statusCode < 200 ||
+    document.statusCode >= 300
+  )
+    throw new Error("Missing successful document response");
   const metric = (id: string) =>
     z
-      .object({ id: z.literal(id), numericValue: value })
+      .object({
+        id: z.literal(id),
+        numericValue: value,
+        scoreDisplayMode: z.literal("numeric"),
+        errorMessage: z.never().optional(),
+      })
       .parse(report.audits[id]).numericValue;
   const metrics = {
     fcpMs: metric("first-contentful-paint"),
