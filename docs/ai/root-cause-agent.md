@@ -19,3 +19,7 @@ Observed evidence is derived from Lighthouse. The server supplies the finding ID
 Analysis covers image delivery, unused JavaScript, script execution and render blocking. It does not trace compiled chunks to source maps, inspect the full repository, establish causality, change code or verify gains. Treat all recommendations as review material.
 
 Completed reports are stored in AIAnalysis.report. AgentExecution records lifecycle and model settings. ModelUsageLog records available response metadata. A database constraint prevents concurrent executions for the same finding. An interrupted execution becomes eligible for recovery on a later request after four minutes. The API limits investigations to ten per user per hour. There is no automatic model retry.
+
+## Review constraints
+
+Candidate excerpts are limited to literal resource attributes, background URLs and import expressions. The filter drops lines with query strings, fragments and common comment markers. Resource matching uses the literal basename, so unrelated text such as an alt attribute cannot supply a basename match. This conservative heuristic can miss dynamic and multiline code. A name match alone remains weak evidence.

@@ -33,3 +33,7 @@ Codex reviewed AGENTS.md, PLANS.md, API authorization, worker lifecycle, target 
 ## 2026-12-23 Phase 5
 
 Codex inspected GitHub access, Prisma and encrypted audit data, implemented the investigation path and tests, and restored local Docker services after restart. Ran generation, migrations, lint, typecheck, npm test, production builds, test:browser, test:services and test:audit. Installed versions of @openai/agents 0.25.0 and openai 7.82.1 match the lockfile. Both npm audit scans reported zero vulnerabilities. The SDK tests used constructed responses. No real repository source was sent to OpenAI.
+
+## 2026-12-23 Phase 5 review
+
+Codex reviewed the implementation against AGENTS.md and PLANS.md. Changed evidence selection and added a regression for false name matches, adjacent private content, signed queries and carriage-return line positions. Ran npm test, npm run lint, npm run typecheck, npm run build, npm run test:browser, npm run test:services and npm run test:audit. Each passed locally. Git ignores .env and the local audit evidence directory.

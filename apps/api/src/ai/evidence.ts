@@ -44,6 +44,45 @@ export function openReport(id: string, bytes: Uint8Array) {
 export type Source = { path: string; source: string };
 const sensitive =
   /secret|token|password|authorization|api[_-]?key|private.key|https?:|[\w-]{32,}|@.*\.|ignore previous|system prompt/i;
+// Only pass a bounded tag attribute or import expression, never adjacent
+// comments, query strings, inline credentials or unrelated statements.
+function excerpt(line: string, rule: string) {
+  if (
+    line.length > 300 ||
+    sensitive.test(line) ||
+    /\/\/|\/\*|<!--|[?#]/.test(line)
+  )
+    return;
+  const image = rule === "image-delivery-insight";
+  const css = rule === "render-blocking-insight";
+  const tag = line.match(/<(img|Image|script|link)\b([^<>]*)/);
+  if (tag) {
+    const name = tag[1];
+    if (
+      image
+        ? name !== "img" && name !== "Image"
+        : name !== "script" && !(css && name === "link")
+    )
+      return;
+    const attr = name === "link" ? "href" : "src";
+    const literal = tag[2]?.match(/\s(src|href)\s*=\s*["']([\w./@-]+)["']/);
+    if (literal?.[1] !== attr) return;
+    return {
+      text: "<" + name + " " + literal[0].trim() + ">",
+      resource: literal[2]!,
+    };
+  }
+  if (image) {
+    const url = line.match(/backgroundImage\s*:\s*["']url\(([\w./-]+)\)["']/);
+    if (url) return { text: url[0], resource: url[1]! };
+    return;
+  }
+  const imported = line.match(
+    /(?:^\s*(?:@?import\s+(?:[\w*{},\s]+?\s+from\s+)?)|\b(?:import|require)\(\s*)["']([\w./@-]+)["']\)?/,
+  );
+  if (!imported || (css && !imported[1]!.endsWith(".css"))) return;
+  return { text: imported[0].trim(), resource: imported[1]! };
+}
 export function evidence(raw: unknown, rule: string, files: Source[]) {
   const spec = rules[rule];
   if (!spec) throw new EvidenceError();
@@ -74,7 +113,7 @@ export function evidence(raw: unknown, rule: string, files: Source[]) {
   scan(audit.details);
   const candidates = files
     .flatMap(({ path, source }) =>
-      source.split(/\r?\n/).flatMap((line, i) => {
+      source.split(/\r\n|[\r\n\u2028\u2029]/).flatMap((line, i) => {
         if (
           line.length > 300 ||
           sensitive.test(line) ||
@@ -82,8 +121,10 @@ export function evidence(raw: unknown, rule: string, files: Source[]) {
           /^\s*(\/\/|\/\*|\*)/.test(line)
         )
           return [];
-        const match = line.split(/[^\w.-]+/).some((part) => assets.has(part));
-        return [{ path, start: i + 1, end: i + 1, text: line.trim(), match }];
+        const snippet = excerpt(line, rule);
+        if (!snippet) return [];
+        const match = assets.has(snippet.resource.split("/").at(-1)!);
+        return [{ path, start: i + 1, end: i + 1, text: snippet.text, match }];
       }),
     )
     .sort((a, b) => Number(b.match) - Number(a.match))

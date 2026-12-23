@@ -31,3 +31,7 @@ No AI model ran or changed. Lighthouse 13.9.1 returned a score of 98 for the bun
 ## 2026-12-23 Phase 5
 
 Configured gpt-5-mini for a bounded single-turn task. The policy test selects low effort with no candidate lines. Three local SDK requests used high effort and JSON schema for image, script and stylesheet cases. The transport supplied test responses. The database fixture verified stored settings, a failed attempt and reuse after success. Invalid citations and certainty were injected for negative tests. No live model mistakes, billable usage, cost or quality comparison were observed.
+
+## 2026-12-23 Phase 5 review
+
+No live model call was made and no model selection changed. Three SDK transport fixtures checked high effort, JSON schema and disabled response storage. The policy test checked low effort with empty candidates. A constructed image example showed that only the resource basename should support confidence. The local Lighthouse sample scored 94 with zero supported findings. No model accuracy, cost, live mistakes or performance gains can be inferred from these results.

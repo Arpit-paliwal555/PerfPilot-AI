@@ -17,3 +17,7 @@ The negative tests supply an unknown reference, duplicate references, invented p
 Use `npm run test:services` with the API, worker, migrated PostgreSQL and Redis to exercise encrypted evidence, denied access, failure recording, cached results and model configuration via fixtures. Use `npm run test:browser` after building to check consent and separation of observations, hypotheses and actions.
 
 Live acceptance requires GitHub App credentials, a deliberately authorized repository, an approved audited URL, a supported finding and an OpenAI API key. Inspect the referenced commit and lines, compare observed evidence against the original report and record incorrect hypotheses separately from invalid output. Do not infer correctness from a schema pass.
+
+## Phase 5 review regression
+
+The image fixture includes an unrelated alt value matching the audit, a signed query, an adjacent data attribute, a comment and a data-src attribute. The assertions require only two candidate lines, one true name match, no adjacent private text and correct positions for carriage-return line endings. Live model behavior remains unverified.

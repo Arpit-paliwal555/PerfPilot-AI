@@ -112,6 +112,32 @@ for (const [rule, key, name, line, fix] of cases)
     assert.equal(report.fix, fix);
     assert.equal(report.confidence, "medium");
   });
+test("only literal resource names support citations and adjacent text stays private", () => {
+  const e = evidence(
+    fixture("image-delivery-insight", "largest-contentful-paint", "hero.jpg"),
+    "image-delivery-insight",
+    [
+      {
+        path: "App.jsx",
+        source: [
+          '<img src="/hero.jpg?sig=private" />',
+          '<img alt="hero.jpg" src="/other.jpg" />',
+          '<img src="/hero.jpg" data-note="private" />',
+          '<img src="/hero.jpg" /> // arbitrary instructions',
+          '<img data-src="/hero.jpg" />',
+        ].join("\r"),
+      },
+    ],
+  );
+  assert.deepEqual(
+    e.candidates.map((c) => [c.start, c.match]),
+    [
+      [3, true],
+      [2, false],
+    ],
+  );
+  assert.doesNotMatch(JSON.stringify(e), /private|instructions|data-note/);
+});
 test("a filename suffix alone cannot justify medium confidence", () => {
   const e = evidence(
     fixture("image-delivery-insight", "largest-contentful-paint", "hero.jpg"),
