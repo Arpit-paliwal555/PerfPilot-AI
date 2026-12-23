@@ -59,3 +59,15 @@ Codex compared the branch with AGENTS.md and the patch acceptance criteria. A ne
 Codex preserved the Phase 6 review in 3a8caeb and implemented a versioned regression gate on a separate branch. Built the Playwright runner from the installed package and the existing Chromium image. The React priority patch passed six real Docker checks. The deliberately broken candidate built successfully but returned project exit 1 and smoke verdict 1 with an exception and empty page. Local encrypted evidence IDs are e42e2703-4b7e-4bcd-91c9-24993fdfaf21 and 354fc124-829f-4a86-95ec-7a1f46e047ec respectively.
 
 The development process exited during the heavy checks. Subsequent checks ran sequentially. Fixed two missing global declarations and scoped concurrency accounting after an unrelated pending suite blocked the database fixture. The service fixture uses an injected queue and test executor to check revision binding, duplicate submission, authorization and encrypted storage independently of the Docker exercise.
+
+## Phase 7B review and verification
+
+Codex extended the runner, checked the Docker daemon security options and added container assertions. The first positive run timed out because the Playwright selector still required a collapsed button after opening. Using the same aria-controls identifier throughout fixed the test. The interrupted final run had not saved a new pair, so the final verification was restarted.
+
+Final controlled runs stored encrypted evidence locally under .audit-evidence using these IDs.
+
+- 57822589-e73a-4bc3-9799-bf64f18bea0b passed all twelve checks, including runtime sandbox assertions.
+- 8a3fd7c1-85fa-44ad-a903-5430129daf82 produced a candidate build exit of 1. The dependent browser test was unsupported. Advancement was denied.
+- 31187b62-893e-4860-b514-cf2606766d46 built successfully but the candidate disclosure did not open. Playwright timed out and advancement was denied.
+
+No input was sent to OpenAI or published to a connected repository. These are controlled runner tests, separate from live GitHub patch acceptance.

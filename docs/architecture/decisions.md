@@ -24,3 +24,7 @@ The model selects an edit ID from parsed source evidence. Neither the model nor 
 ## Phase 7 isolation and test scope
 
 Dispatch a fixed Node test command only for an exact supported manifest script. Require nonzero passing coverage and block unsupported scripts instead of accepting a build alone. Execute each stage in a fresh container so tests cannot alter build inputs. Store private output encrypted and show only bounded summaries. Smoke-test verdicts cover the root page only.
+
+## Phase 7B verification gate
+
+Use regression-v2 for new runs to prevent older smoke results from satisfying the stricter contract. Integrity checks, compiler file inclusion, lint coverage and a functional interaction are mandatory on both variants. Browser output is restricted to diagnostic categories. Rootless daemon deployment and a dedicated isolated host remain operator responsibilities.

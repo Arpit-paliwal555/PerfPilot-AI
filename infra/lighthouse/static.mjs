@@ -71,7 +71,45 @@ if (process.env.PERFPILOT_SMOKE === "1") {
       errors.add("navigation");
     if (!(await page.locator("body").innerText({ timeout: 5000 })).trim())
       errors.add("empty");
-    process.stdout.write(JSON.stringify({ errors: [...errors] }));
+    const button = page
+      .locator("button[aria-controls][aria-expanded=false]")
+      .first();
+    let interaction = "unsupported";
+    if (await button.count()) {
+      const id = await button.getAttribute("aria-controls");
+      if (id && /^[a-zA-Z][a-zA-Z0-9_-]{0,79}$/.test(id)) {
+        const region = page.locator("#" + id);
+        const control = page.locator('button[aria-controls="' + id + '"]');
+        try {
+          if (await region.isVisible()) throw Error();
+          await control.press("Enter", { timeout: 5000 });
+          await region.waitFor({ state: "visible", timeout: 5000 });
+          if (
+            (await control.getAttribute("aria-expanded", { timeout: 5000 })) !==
+            "true"
+          )
+            throw Error();
+          await control.press("Space", { timeout: 5000 });
+          await region.waitFor({ state: "hidden", timeout: 5000 });
+          if (
+            (await control.getAttribute("aria-expanded", { timeout: 5000 })) !==
+            "false"
+          )
+            throw Error();
+          interaction = "passed";
+        } catch (e) {
+          interaction = e.name === "TimeoutError" ? "timed out" : "failed";
+        }
+      }
+    }
+    process.stdout.write(JSON.stringify({ errors: [...errors], interaction }));
+  } catch (error) {
+    process.stdout.write(
+      JSON.stringify({
+        errors: ["navigation"],
+        interaction: error.name === "TimeoutError" ? "timed out" : "failed",
+      }),
+    );
   } finally {
     await browser.close();
     server.close();

@@ -101,3 +101,9 @@ npm run lint, npm run typecheck, npm test (45 passed), npm run build, npm run te
 Added TestRun scheduling, signed worker access, a revision-specific gate, encrypted logs and the Test this revision dashboard flow. Both versions of the controlled React priority edit passed Node tests, static builds and Playwright homepage checks. The negative control failed the candidate project test and smoke check despite a successful build. No OpenAI call or connected repository write was needed.
 
 Local checks passed for lint, strict type checking, 48 unit tests, production build, ten Chrome tests, service checks, the bundled Lighthouse audit and the controlled regression exercise. The PostgreSQL regression test injected queue and executor adapters. The Docker fixture exercised the runner separately. Full live GitHub patch execution through the queue and Next.js export coverage remain open. See [setup and limitations](../testing/regression.md).
+
+## Phase 7B isolated verification
+
+Added a versioned twelve-check gate, baseline and candidate integrity checks, TypeScript and ESLint file inclusion, stricter TAP validation, build blocking and Playwright keyboard interaction. Expanded the dashboard with check-specific durations, command summaries, safe diagnostic logs and failure states. See [execution](../architecture/test-execution.md), [sandboxing](../security/sandboxing.md) and [regression tests](../testing/regression-tests.md).
+
+Local lint, strict type checking, 51 unit tests, production build, ten Chrome tests, service checks, the Docker regression suite and the Lighthouse integration passed. The bundled Lighthouse sample scored 98 in this run. That is a pipeline check only. Both negative candidates were blocked. The fixture assertions cover the test process inside Docker. Live GitHub patch-to-worker acceptance, Next.js export coverage, rootless daemon deployment and performance comparisons remain unverified.

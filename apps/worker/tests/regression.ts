@@ -1,6 +1,6 @@
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { regression, eligible } from "../src/regression";
 import { sealReport } from "../src/report";
 import { options, apply, decide } from "../../api/src/ai/patch";
@@ -12,6 +12,8 @@ async function run() {
     "package.json",
     "package-lock.json",
     "index.html",
+    "tsconfig.json",
+    "eslint.config.mjs",
     path,
     "public/widget.js",
     "tests/page.test.mjs",
@@ -61,16 +63,27 @@ async function run() {
   );
   const candidate = apply({ path, source }, edit, ctx.edits);
   await mkdir(".audit-evidence", { recursive: true });
-  for (const broken of [false, true]) {
-    const text = broken
-      ? candidate.source
-          .replace("Reading list", "Changed title")
-          .replace("function App() {", "function App() { throw Error();")
-      : candidate.source;
+  for (const broken of ["positive", "failed build", "broken interaction"]) {
+    const text = candidate.source;
+    const snapshot = { ...files };
+    if (broken !== "positive") {
+      const action =
+        broken === "failed build"
+          ? "throw Error()"
+          : 'return code.replace("setOpen(!open)","setOpen(false)")';
+      snapshot["vite.config.mjs"] = Buffer.from(
+        'export default {plugins:[{name:"negative-control",enforce:"pre",transform(code,id){if(id.endsWith("main.jsx")&&code.includes("fetchPriority")){' +
+          action +
+          "}}}]}",
+      ).toString("base64");
+    }
     const result = await regression(
       {
-        snapshot: { framework: "React", files },
+        snapshot: { framework: "React", files: snapshot },
         path,
+        base: edit.base,
+        digest: createHash("sha256").update(text).digest("hex"),
+        line: edit.line,
         replacement: Buffer.from(text).toString("base64"),
       },
       async () => {},
@@ -79,17 +92,25 @@ async function run() {
     await writeFile(".audit-evidence/" + id + ".bin", sealReport(id, result));
     console.log(
       JSON.stringify({
-        fixture: broken ? "negative control" : "priority patch",
+        fixture: broken,
         id,
-        checks: result.checks,
+        checks: result.checks.map((c) => [
+          c.check,
+          c.status,
+          c.exit,
+          c.status === "passed" ? "" : c.log,
+        ]),
       }),
     );
-    assert.equal(eligible(result.checks), !broken);
-    if (broken)
+    assert.equal(eligible(result.checks), broken === "positive");
+    assert.ok(result.checks.slice(0, 6).every((c) => c.status === "passed"));
+    if (broken === "failed build")
       assert.deepEqual(
-        result.checks.map((c) => c.status),
-        ["passed", "passed", "passed", "failed", "passed", "failed"],
+        result.checks.slice(6).map((c) => c.status),
+        ["passed", "passed", "passed", "passed", "failed", "unsupported"],
       );
+    if (broken === "broken interaction")
+      assert.equal(result.checks.at(-1)?.status, "timed out");
   }
 }
 run().catch((error) => {

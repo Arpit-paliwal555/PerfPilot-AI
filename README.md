@@ -24,4 +24,4 @@ Connect a Vite React or statically exported Next.js repository with a root npm l
 
 ## Regression checks
 
-With Docker and the [worker images](docs/testing/regression.md) provisioned, open an applied optimization and choose **Test this revision**. Inspect project tests, static builds and Playwright results for the original and modified versions. The controlled fixture command `npm run test:regression` runs both passing and failing cases without OpenAI, a deployment or a GitHub write.
+With Docker and the [worker images](docs/testing/regression-tests.md) provisioned, open an applied optimization and choose **Test this revision**. Inspect patch integrity, TypeScript, ESLint, project tests, static builds and Playwright results for the original and modified versions. The controlled fixture command `npm run test:regression` runs both passing and failing cases without OpenAI, a deployment or a GitHub write.

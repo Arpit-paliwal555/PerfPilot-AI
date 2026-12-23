@@ -123,9 +123,11 @@ export async function prepare(snapshot: Snapshot, dir: string) {
   });
   try {
     await Promise.all(tasks);
-  } catch {
+  } catch (error) {
     stop.abort();
     await Promise.allSettled(tasks);
+    if (error instanceof Error && error.name === "TimeoutError")
+      throw new SandboxTimeout();
     throw new BuildError(
       "Dependency verification failed. Check npm availability and lockfile integrity.",
     );
@@ -133,6 +135,7 @@ export async function prepare(snapshot: Snapshot, dir: string) {
   return list.map((x) => x.dir);
 }
 
+export class SandboxTimeout extends Error {}
 export async function isolated(input: Buffer, dir?: string, smoke = false) {
   const name = "perfpilot-" + randomUUID();
   const script = await readFile(
@@ -149,7 +152,17 @@ export async function isolated(input: Buffer, dir?: string, smoke = false) {
     "--name",
     name,
     "--pull=never",
+    "--privileged=false",
     "--network=none",
+    "--ipc=private",
+    "--ulimit=nofile=1024:1024",
+    ...[
+      "HTTP_PROXY",
+      "HTTPS_PROXY",
+      "NO_PROXY",
+      "FTP_PROXY",
+      "ALL_PROXY",
+    ].flatMap((k) => ["-e", k + "=", "-e", k.toLowerCase() + "="]),
     "--cap-drop=ALL",
     "--security-opt=no-new-privileges",
     "--read-only",
@@ -189,7 +202,14 @@ export async function isolated(input: Buffer, dir?: string, smoke = false) {
       windowsHide: true,
       stdio: ["pipe", "pipe", "ignore"],
     });
-    const timer = setTimeout(fail, dir ? 145000 : 110000);
+    let timedOut = false;
+    const timer = setTimeout(
+      () => {
+        timedOut = true;
+        fail();
+      },
+      dir ? 145000 : 110000,
+    );
     let size = 0,
       finished = false;
     const chunks: Buffer[] = [];
@@ -205,11 +225,13 @@ export async function isolated(input: Buffer, dir?: string, smoke = false) {
         () => {},
       );
       reject(
-        new BuildError(
-          dir
-            ? "Offline build failed. Check dependencies, the standard output directory and Docker resources."
-            : "Lighthouse could not measure the isolated page.",
-        ),
+        timedOut
+          ? new SandboxTimeout("Sandbox deadline exceeded")
+          : new BuildError(
+              dir
+                ? "Offline build failed. Check dependencies, the standard output directory and Docker resources."
+                : "Lighthouse could not measure the isolated page.",
+            ),
       );
     }
     child.on("error", fail);

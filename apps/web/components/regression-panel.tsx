@@ -4,6 +4,21 @@ import { useState, useEffect } from "react";
 import type { RegressionView } from "@perfpilot/shared";
 import { Button } from "./ui/button";
 
+const titles = {
+  integrity: "Patch integrity",
+  typecheck: "TypeScript",
+  lint: "ESLint",
+  project: "Project tests",
+  build: "Build validation",
+  functional: "Playwright interaction",
+};
+const colors = {
+  passed: "text-emerald-700 dark:text-emerald-400",
+  failed: "text-rose-700 dark:text-rose-400",
+  "timed out": "text-amber-700 dark:text-amber-400",
+  unsupported: "muted",
+  "infrastructure error": "text-rose-700 dark:text-rose-400",
+};
 export function RegressionPanel({ findingId }: { findingId: string }) {
   const [data, setData] = useState<RegressionView>();
   const [error, setError] = useState("");
@@ -105,25 +120,44 @@ export function RegressionPanel({ findingId }: { findingId: string }) {
                     ? "Running isolated checks"
                     : "Verification blocked"}
           </p>
-          {data.status === "FAILED" && !data.checks.length && (
-            <p>
-              Run interrupted. Check access, lockfile support and worker
-              availability.
+          {data.outcome && (
+            <p className={"font-medium capitalize " + colors[data.outcome]}>
+              {data.outcome}
             </p>
+          )}
+          {data.status === "FAILED" && !data.checks.length && (
+            <p>Check access, lockfile support and worker availability.</p>
           )}
           {data.checks.length > 0 && (
             <div className="grid gap-4 lg:grid-cols-2">
               {(["baseline", "candidate"] as const).map((variant) => (
-                <section className="rounded-lg border p-4" key={variant}>
+                <section
+                  className="min-w-0 rounded-lg border p-4"
+                  key={variant}
+                >
                   <h3 className="font-semibold capitalize">{variant}</h3>
                   {data.checks
                     .filter((c) => c.variant === variant)
                     .map((c) => (
                       <div className="mt-3 border-t pt-3" key={c.check}>
-                        <p className="capitalize">
-                          {c.check} / {c.status}
-                        </p>
-                        <p className="text-sm">{c.detail}</p>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h4 className="font-medium">{titles[c.check]}</h4>
+                          <span
+                            className={"text-sm capitalize " + colors[c.status]}
+                          >
+                            {c.status}
+                          </span>
+                        </div>
+                        <p className="my-1 text-sm">{c.detail}</p>
+                        <details className="my-2 text-xs">
+                          <summary className="cursor-pointer underline">
+                            Command and log
+                          </summary>
+                          <code className="mt-2 block break-words rounded border p-2">
+                            {c.command}
+                          </code>
+                          <p className="mt-1 break-words">{c.log}</p>
+                        </details>
                         <p className="muted text-xs">
                           {c.ms} ms / Exit {c.exit ?? "unavailable"}
                         </p>
@@ -136,8 +170,8 @@ export function RegressionPanel({ findingId }: { findingId: string }) {
           {["idle", "FAILED"].includes(data.status) && (
             <>
               <p>
-                Run Node tests, static builds and Playwright homepage checks
-                offline on both versions. All six checks are required.
+                Verify integrity, TypeScript, ESLint, tests, builds and keyboard
+                interactions in isolation. All twelve checks must pass.
               </p>
               <Button disabled={busy} onClick={start}>
                 {busy ? "Starting..." : "Run regression checks"}

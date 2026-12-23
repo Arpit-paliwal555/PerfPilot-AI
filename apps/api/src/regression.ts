@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import type { Queue } from "bullmq";
@@ -21,7 +21,7 @@ import {
 } from "./github/domain";
 import type { Store } from "./github/store";
 
-const suite = (revision: number) => "regression-v1/" + revision;
+const suite = (revision: number) => "regression-v2/" + revision;
 const active = ["PENDING", "RUNNING"] as const;
 const expiry = () => new Date(Date.now() - 1200000);
 export async function testsFor(
@@ -34,7 +34,7 @@ export async function testsFor(
   const pending = { status: { in: [...active] } };
   await db.testRun.updateMany({
     where: { ...where, ...pending, createdAt: { lt: expiry() } },
-    data: { status: "FAILED", reportRef: null },
+    data: { status: "FAILED", reportRef: "timed out" },
   });
   const last = () =>
     db.testRun.findFirst({ where, orderBy: { createdAt: "desc" } });
@@ -52,7 +52,7 @@ export async function testsFor(
           });
           if (!patchRow) throw new AccessError(422);
           const owner = {
-            suite: { startsWith: "regression-v1/" },
+            suite: { startsWith: "regression-v2/" },
             patch: {
               optimization: {
                 analysis: { finding: { audit: { userId: request.userId } } },
@@ -113,15 +113,32 @@ export async function testsFor(
     ) as { checks: RegressionCheck[] };
     checks = data.checks;
   }
+  const passed =
+    run?.status === "SUCCEEDED" && run.exitCode === 0 && eligible(checks);
+  const outcome = passed
+    ? "passed"
+    : !run || run.status === "PENDING" || run.status === "RUNNING"
+      ? null
+      : ((
+          [
+            "failed",
+            "timed out",
+            "infrastructure error",
+            "unsupported",
+          ] as const
+        ).find(
+          (state) =>
+            run.reportRef === state || checks.some((c) => c.status === state),
+        ) ?? "infrastructure error");
   return {
+    outcome,
     patchId: patch.id,
     revision: patch.revision,
     commit: patch.commit,
     runId: run?.id ?? null,
     status: run?.status ?? "idle",
     checks,
-    eligible:
-      run?.status === "SUCCEEDED" && run.exitCode === 0 && eligible(checks),
+    eligible: passed,
   };
 }
 
@@ -213,6 +230,11 @@ export async function regressionInput(
     result = {
       snapshot: { files, framework: repo.framework },
       path: original.path,
+      base: artifact.edit.base,
+      digest: createHash("sha256")
+        .update(artifact.working.source)
+        .digest("hex"),
+      line: artifact.edit.line,
       replacement: Buffer.from(artifact.working.source).toString("base64"),
     };
   }

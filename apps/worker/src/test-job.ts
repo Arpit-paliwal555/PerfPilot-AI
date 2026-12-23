@@ -5,6 +5,7 @@ import { proof } from "@perfpilot/config/dist/audit";
 import { sealReport } from "./report";
 import { eligible, pairSchema, regression } from "./regression";
 
+class UnsupportedSnapshot extends Error {}
 async function authorize(id: string, snapshot: boolean) {
   const res = await fetch(
     "http://127.0.0.1:" + settings().port + "/api/github/regression-check",
@@ -20,6 +21,7 @@ async function authorize(id: string, snapshot: boolean) {
       body: JSON.stringify({ id, snapshot }),
     },
   );
+  if (res.status === 422) throw new UnsupportedSnapshot();
   if (res.status !== (snapshot ? 200 : 204))
     throw new Error("Test authorization failed");
   return res;
@@ -34,7 +36,7 @@ export async function processTests(
   const { id } = z.strictObject({ id: z.string().cuid() }).parse(job.data);
   if (job.id !== id) throw new Error("Invalid test job");
   const claim = await db.testRun.updateMany({
-    where: { id, status: "PENDING", suite: { startsWith: "regression-v1/" } },
+    where: { id, status: "PENDING", suite: { startsWith: "regression-v2/" } },
     data: { status: "RUNNING" },
   });
   if (!claim.count) return;
@@ -56,10 +58,16 @@ export async function processTests(
           "sealed:" + sealReport("regression:" + id, result).toString("base64"),
       },
     });
-  } catch {
+  } catch (error) {
+    const reason =
+      error instanceof UnsupportedSnapshot
+        ? "unsupported"
+        : error instanceof Error && error.name === "TimeoutError"
+          ? "timed out"
+          : null;
     await db.testRun.updateMany({
       where,
-      data: { status: "FAILED", reportRef: null },
+      data: { status: "FAILED", reportRef: reason },
     });
     throw new Error("Regression run unavailable");
   }

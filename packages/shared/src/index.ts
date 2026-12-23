@@ -126,10 +126,21 @@ export type PatchReview = {
   observed: string;
 };
 
+export const requiredChecks = [
+  "integrity",
+  "typecheck",
+  "lint",
+  "project",
+  "build",
+  "functional",
+] as const;
 export type RegressionCheck = {
   variant: "baseline" | "candidate";
-  check: "project" | "build" | "smoke";
-  status: "passed" | "failed" | "missing" | "blocked";
+  check: (typeof requiredChecks)[number];
+  command: string;
+  log: string;
+  status:
+    "passed" | "failed" | "timed out" | "unsupported" | "infrastructure error";
   exit: number | null;
   ms: number;
   detail: string;
@@ -140,15 +151,16 @@ export type RegressionView = {
   commit: string;
   runId: string | null;
   status: "idle" | "CANCELLED" | "PENDING" | "RUNNING" | "FAILED" | "SUCCEEDED";
+  outcome: RegressionCheck["status"] | null;
   checks: RegressionCheck[];
   eligible: boolean;
 };
 
 export function eligible(checks: RegressionCheck[]) {
   return (
-    checks.length === 6 &&
+    checks.length === 2 * requiredChecks.length &&
     ["baseline", "candidate"].every((v) =>
-      ["project", "build", "smoke"].every((k) =>
+      requiredChecks.every((k) =>
         checks.some(
           (r) =>
             r.variant === v &&

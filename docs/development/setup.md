@@ -33,3 +33,7 @@ Use the same API keys and migrations as investigations. Run npm ci after updatin
 ## Regression runner
 
 After npm ci and npm run audit:image, provision the local Playwright image with npm run regression:image. Use Linux containers and a dedicated worker with registry access. See [supported Node tests and offline fixtures](../testing/regression.md). Keep the API, worker and shared package builds in sync. No additional credentials are required.
+
+## Phase 7B verification
+
+Use the [current fixture setup](../testing/regression-tests.md) and [sandbox requirements](../security/sandboxing.md). The worker and API must both use regression-v2. Recheck previously applied revisions after upgrading. No database migration is required.

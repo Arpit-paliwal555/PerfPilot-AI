@@ -373,6 +373,8 @@ async function verify() {
               status: "failed",
               exit: 1,
               detail: "Test failure",
+              command: "node --test",
+              log: "exit 1",
             },
           ],
         };
@@ -380,6 +382,7 @@ async function verify() {
     );
     const failed = await testsFor(db, applied);
     assert.equal(failed.eligible, false);
+    assert.equal(failed.outcome, "failed");
     assert.equal(failed.status, "FAILED");
     assert.equal(failed.checks[0]?.exit, 1);
     assert.ok(!JSON.stringify(failed).includes("private fixture log"));

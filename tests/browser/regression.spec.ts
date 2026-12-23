@@ -30,7 +30,9 @@ test("fixture results show both variants and block promotion on missing tests", 
           ? ["baseline", "candidate"].map((variant) => ({
               variant,
               check: "project",
-              status: "missing",
+              status: "unsupported",
+              command: "node --test",
+              log: "No eligible tests",
               detail: "Test script missing",
               ms: 0,
               exit: null,
@@ -42,6 +44,9 @@ test("fixture results show both variants and block promotion on missing tests", 
   await page.goto("/dashboard/tests?findingId=" + findingId);
   await page.getByRole("button", { name: "Run regression checks" }).click();
   await expect(page.getByText("Verification blocked")).toBeVisible();
+  await page.getByText("Command and log").first().click();
+  await expect(page.getByText("No eligible tests").first()).toBeVisible();
+  await expect(page.getByText("node --test").first()).toBeVisible();
   await page.reload();
   await expect(page.getByText("Test script missing")).toHaveCount(2);
   expect(errors).toEqual([]);

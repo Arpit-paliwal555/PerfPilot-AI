@@ -55,3 +55,7 @@ The SDK transport fixture passed with masked input, storage disabled and high ef
 ## Phase 7
 
 No OpenAI inference was requested. A controlled decision selected the async script priority recipe. The baseline and patched application passed project, build and Playwright checks. The deliberately broken candidate failed its project and browser checks while still building. These observations test the gate and do not establish model quality or performance gains.
+
+## Phase 7B
+
+No model was called. The controlled fixture used the constrained Phase 6 priority edit and deterministic verification. The successful fixture passed all twelve checks, including project assertions on container isolation. This run provides no evidence about live model accuracy, token consumption or the performance effect of the edit.

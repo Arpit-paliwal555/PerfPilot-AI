@@ -8,8 +8,20 @@ const { json } = require("node:stream/consumers");
 const process = require("node:process");
 const { Buffer } = require("node:buffer");
 const tar = require("/usr/local/lib/node_modules/npm/node_modules/tar");
+function linted(bytes, target) {
+  try {
+    return JSON.parse(bytes.toString()).some(
+      (item) =>
+        item.filePath === "/tmp/" + target && item.messages.length === 0,
+    );
+  } catch {
+    return false;
+  }
+}
 async function build() {
-  const { files, packages, framework, check } = await json(process.stdin);
+  const { files, packages, framework, check, target } = await json(
+    process.stdin,
+  );
   for (const [name, data] of Object.entries(files)) {
     if (
       !path.resolve(name).startsWith("/tmp/") ||
@@ -36,7 +48,31 @@ async function build() {
     ? "node_modules/next/dist/bin/next"
     : "node_modules/vite/bin/vite.js";
   const args =
-    check === "project" ? ["--test", "--test-reporter=tap"] : [cli, "build"];
+    check === "typecheck"
+      ? [
+          "node_modules/typescript/bin/tsc",
+          "--noEmit",
+          "--noCheck",
+          "false",
+          ...(/\.jsx?$/.test(target) ? ["--allowJs", "--checkJs"] : []),
+          "--pretty",
+          "false",
+          "--listFiles",
+          "-p",
+          "tsconfig.json",
+        ]
+      : check === "lint"
+        ? [
+            "node_modules/eslint/bin/eslint.js",
+            "--max-warnings=0",
+            "--format",
+            "json",
+            ".",
+            target,
+          ]
+        : check === "project"
+          ? ["--test", "--test-reporter=tap"]
+          : [cli, "build"];
   const result = spawnSync(process.execPath, args, {
     timeout: 90000,
     maxBuffer: 1024 * 1024,
@@ -49,16 +85,31 @@ async function build() {
   const log = check
     ? {
         exit: result.status,
+        timeout: result.error?.code === "ETIMEDOUT",
+        overflow: result.error?.code === "ENOBUFS",
+        included:
+          check === "typecheck"
+            ? result.stdout
+                ?.toString()
+                .split(/\r?\n/)
+                .includes("/tmp/" + target)
+            : check === "lint"
+              ? linted(result.stdout, target)
+              : true,
         stdout: result.stdout?.toString().slice(-16384) ?? "",
         stderr: result.stderr?.toString().slice(-16384) ?? "",
       }
     : undefined;
-  if (check && (check === "project" || result.status !== 0)) {
+  if (check && (check !== "build" || result.status !== 0)) {
     process.stdout.write(JSON.stringify({ log }));
     return;
   }
   if (result.status !== 0) throw Error();
   const root = next ? "out" : "dist";
+  if (check && !fs.existsSync(root)) {
+    process.stdout.write(JSON.stringify({ log }));
+    return;
+  }
   const out = Object.create(null);
   let total = 0;
   for (const file of fs.readdirSync(root, { recursive: true })) {
@@ -78,7 +129,7 @@ async function build() {
     if (total > 20000000) throw Error();
     out["/" + file] = fs.readFileSync(full, "base64");
   }
-  if (!out["/index.html"]) throw Error();
+  if (!check && !out["/index.html"]) throw Error();
   process.stdout.write(JSON.stringify(check ? { log, assets: out } : out));
 }
 build().catch(() => process.exit(1));
