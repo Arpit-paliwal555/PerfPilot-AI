@@ -5,6 +5,7 @@
     "**/*.ts",
     "../playwright.config.ts",
     "../apps/web/components/**/*.tsx",
+    "../apps/worker/tests/**/*.ts",
     "../apps/api/tests/**/*.ts"
   ]
 }

@@ -125,3 +125,38 @@ export type PatchReview = {
   impact: string;
   observed: string;
 };
+
+export type RegressionCheck = {
+  variant: "baseline" | "candidate";
+  check: "project" | "build" | "smoke";
+  status: "passed" | "failed" | "missing" | "blocked";
+  exit: number | null;
+  ms: number;
+  detail: string;
+};
+export type RegressionView = {
+  patchId: string;
+  revision: number;
+  commit: string;
+  runId: string | null;
+  status: "idle" | "CANCELLED" | "PENDING" | "RUNNING" | "FAILED" | "SUCCEEDED";
+  checks: RegressionCheck[];
+  eligible: boolean;
+};
+
+export function eligible(checks: RegressionCheck[]) {
+  return (
+    checks.length === 6 &&
+    ["baseline", "candidate"].every((v) =>
+      ["project", "build", "smoke"].every((k) =>
+        checks.some(
+          (r) =>
+            r.variant === v &&
+            r.check === k &&
+            r.status === "passed" &&
+            r.exit === 0,
+        ),
+      ),
+    )
+  );
+}

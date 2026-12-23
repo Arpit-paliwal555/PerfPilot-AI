@@ -21,3 +21,7 @@ Run these commands from the repository root with Docker running and npm lifecycl
 ## Audit without deploying
 
 Connect a Vite React or statically exported Next.js repository with a root npm lockfile. Choose **Repositories > Audit performance > Build from GitHub > Start audit**. The dashboard shows the selected revision, lab metrics, findings, request failures and expandable checks. External services are blocked during measurement. See [worker setup and limitations](docs/architecture/audit-engine.md).
+
+## Regression checks
+
+With Docker and the [worker images](docs/testing/regression.md) provisioned, open an applied optimization and choose **Test this revision**. Inspect project tests, static builds and Playwright results for the original and modified versions. The controlled fixture command `npm run test:regression` runs both passing and failing cases without OpenAI, a deployment or a GitHub write.

@@ -51,3 +51,7 @@ The optimizer uses gpt-5.4-mini with high effort to assess constrained edit choi
 ## Phase 6 review
 
 The SDK transport fixture passed with masked input, storage disabled and high effort. The injected PostgreSQL fixture exercised loss of access between inspection and generation. The corrected path cancelled before inference with zero optimizer usage entries. No live model request, cost estimate, reasoning comparison or improvement measurement was made during review.
+
+## Phase 7
+
+No OpenAI inference was requested. A controlled decision selected the async script priority recipe. The baseline and patched application passed project, build and Playwright checks. The deliberately broken candidate failed its project and browser checks while still building. These observations test the gate and do not establish model quality or performance gains.

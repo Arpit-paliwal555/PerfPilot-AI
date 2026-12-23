@@ -43,7 +43,7 @@ function seal(value: Artifact, binding: string) {
     Buffer.concat([iv, cipher.getAuthTag(), body]).toString("base64")
   );
 }
-function read(ref: string, binding: string): Artifact {
+export function readPatch(ref: string, binding: string): Artifact {
   if (!ref.startsWith("patch-v1:")) reject();
   const bytes = Buffer.from(ref.slice(9), "base64");
   const cipher = createDecipheriv(
@@ -130,7 +130,7 @@ export async function review(
       ? view(
           saved.id,
           saved.revision,
-          read(saved.artifactRef, binding(saved.revision)),
+          readPatch(saved.artifactRef, binding(saved.revision)),
         )
       : null;
   }
@@ -185,7 +185,7 @@ export async function review(
   const base = (path: string) => files.find((f) => f.path === path) ?? reject();
   if (command.action !== "generate") {
     if (!saved) reject();
-    const a = read(saved.artifactRef, binding(saved.revision));
+    const a = readPatch(saved.artifactRef, binding(saved.revision));
     const original = base(a.edit.path);
     if (command.action === "apply") {
       if (a.working) reject();

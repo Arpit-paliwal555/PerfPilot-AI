@@ -24,6 +24,8 @@
     "typecheck": "npm run libs && npm run typecheck --workspaces --if-present && tsc -p tests",
     "test": "npm run libs && tsx --tsconfig tests/tsconfig.json --test tests/*.test.ts",
     "test:browser": "playwright test",
+    "test:regression": "tsx --env-file-if-exists=.env apps/worker/tests/regression.ts",
+    "regression:image": "docker build --pull=false -t perfpilot-regression:local -f infra/regression/Dockerfile node_modules/playwright-core",
     "audit:image": "docker pull node:24-bookworm-slim && docker build -t perfpilot-lighthouse:local infra/lighthouse",
     "test:audit": "node --env-file-if-exists=.env --import tsx apps/api/tests/audit.ts",
     "build": "npm run libs && npm run build --workspaces --if-present",

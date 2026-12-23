@@ -37,3 +37,7 @@ An authenticated investigation request reads encrypted evidence and commit-pinne
 ## Phase 6
 
 The [patch workflow](patch-workflow.md) connects a successful investigation to consent-based planning, validated review and a private sparse working tree. The web client receives a PatchReview and sends versioned commands. Only the server reads the complete source. No new GitHub scopes or database migrations are required.
+
+## Phase 7
+
+The [regression workflow](regression.md) uses TestRun, the existing queue, signed worker checks and a separate Playwright image. An applied patch revision is eligible for performance verification only after all six checks pass. The [controlled exercise](../testing/regression.md) can be run without AI access.

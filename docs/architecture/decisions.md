@@ -20,3 +20,7 @@ Use a reserved internal target to reuse audit ownership, queue and encrypted sto
 ## Constrained patch generation
 
 The model selects an edit ID from parsed source evidence. Neither the model nor the client can supply paths, diff text or commands. A versioned, encrypted sparse overlay keeps unmodified files at the selected revision and avoids executing untrusted checkouts on the API host. The API depends on the same TypeScript 5.9.3 version already locked for development to parse JSX.
+
+## Phase 7 isolation and test scope
+
+Dispatch a fixed Node test command only for an exact supported manifest script. Require nonzero passing coverage and block unsupported scripts instead of accepting a build alone. Execute each stage in a fresh container so tests cannot alter build inputs. Store private output encrypted and show only bounded summaries. Smoke-test verdicts cover the root page only.

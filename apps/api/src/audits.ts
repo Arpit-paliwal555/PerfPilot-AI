@@ -1,3 +1,4 @@
+import { testsFor, regressionInput } from "./regression";
 import { Router } from "express";
 import express from "express";
 import { timingSafeEqual } from "node:crypto";
@@ -58,6 +59,54 @@ export function auditRoutes(
       },
     };
   }
+  router.post("/regression-check", json, async (req, res) => {
+    const pair = await regressionInput(
+      db,
+      provider,
+      store,
+      key,
+      selected,
+      req.body,
+      req.get("x-audit-proof") ?? "",
+    );
+    if (pair) res.json(pair);
+    else res.sendStatus(204);
+  });
+  router.get("/tests", async (req, res) => {
+    const context = await patchContext(
+      req,
+      findingKey.parse(req.query.findingId),
+    );
+    const patch = await review(context);
+    if (!patch?.applied) throw new AccessError(422);
+    res.json(await testsFor(db, patch));
+  });
+  router.post("/tests", json, async (req, res) => {
+    const input = z
+      .strictObject({
+        findingId: findingKey,
+        patchId: z.string().cuid(),
+        revision: z.number().int().positive(),
+      })
+      .parse(req.body);
+    const context = await patchContext(req, input.findingId);
+    const patch = await review(context);
+    if (
+      !patch?.applied ||
+      patch.id !== input.patchId ||
+      patch.revision !== input.revision
+    )
+      throw new AccessError(422);
+    res
+      .status(202)
+      .json(
+        await testsFor(db, patch, {
+          queue,
+          sessionHash: sessionId(req),
+          userId: context.session.user.id,
+        }),
+      );
+  });
   router.get("/optimization", async (req, res) => {
     const context = await patchContext(
       req,

@@ -9,7 +9,7 @@ const process = require("node:process");
 const { Buffer } = require("node:buffer");
 const tar = require("/usr/local/lib/node_modules/npm/node_modules/tar");
 async function build() {
-  const { files, packages, framework } = await json(process.stdin);
+  const { files, packages, framework, check } = await json(process.stdin);
   for (const [name, data] of Object.entries(files)) {
     if (
       !path.resolve(name).startsWith("/tmp/") ||
@@ -35,7 +35,9 @@ async function build() {
   const cli = next
     ? "node_modules/next/dist/bin/next"
     : "node_modules/vite/bin/vite.js";
-  const result = spawnSync(process.execPath, [cli, "build"], {
+  const args =
+    check === "project" ? ["--test", "--test-reporter=tap"] : [cli, "build"];
+  const result = spawnSync(process.execPath, args, {
     timeout: 90000,
     maxBuffer: 1024 * 1024,
     env: {
@@ -44,6 +46,17 @@ async function build() {
       NODE_OPTIONS: "--max-old-space-size=512",
     },
   });
+  const log = check
+    ? {
+        exit: result.status,
+        stdout: result.stdout?.toString().slice(-16384) ?? "",
+        stderr: result.stderr?.toString().slice(-16384) ?? "",
+      }
+    : undefined;
+  if (check && (check === "project" || result.status !== 0)) {
+    process.stdout.write(JSON.stringify({ log }));
+    return;
+  }
   if (result.status !== 0) throw Error();
   const root = next ? "out" : "dist";
   const out = Object.create(null);
@@ -66,6 +79,6 @@ async function build() {
     out["/" + file] = fs.readFileSync(full, "base64");
   }
   if (!out["/index.html"]) throw Error();
-  process.stdout.write(JSON.stringify(out));
+  process.stdout.write(JSON.stringify(check ? { log, assets: out } : out));
 }
 build().catch(() => process.exit(1));

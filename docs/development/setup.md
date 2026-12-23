@@ -29,3 +29,7 @@ Apply migrations and configure OPENAI_API_KEY on the API server. Keep GitHub and
 ## Patch proposals
 
 Use the same API keys and migrations as investigations. Run npm ci after updating to register TypeScript as an API runtime parser. From a cited analysis select Review optimization, authorize model use and generate a proposal. Check [eligibility and risks](../ai/optimization-agent.md). Never grant GitHub write scopes for this workflow.
+
+## Regression runner
+
+After npm ci and npm run audit:image, provision the local Playwright image with npm run regression:image. Use Linux containers and a dedicated worker with registry access. See [supported Node tests and offline fixtures](../testing/regression.md). Keep the API, worker and shared package builds in sync. No additional credentials are required.

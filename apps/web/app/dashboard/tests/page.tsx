@@ -1,7 +1,13 @@
+import { RegressionPanel } from "../../../components/regression-panel";
 import { Heading, Panel, Empty } from "../../../components/panels";
 import { FlaskConical } from "lucide-react";
 export const metadata = { title: "Test results" };
-export default function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ findingId?: string }>;
+}) {
+  const { findingId } = await searchParams;
   return (
     <>
       <Heading
@@ -9,15 +15,19 @@ export default function Page() {
         description="Baseline and candidate checks for the selected patch."
       />
       <Panel title="Test results">
-        <Empty
-          icon={FlaskConical}
-          title="No test runs"
-          href="/dashboard/optimization"
-          label="Review optimization"
-        >
-          Test output, duration and failures will appear after a proposed patch
-          is tested.
-        </Empty>
+        {findingId ? (
+          <RegressionPanel key={findingId} findingId={findingId} />
+        ) : (
+          <Empty
+            icon={FlaskConical}
+            title="No test runs"
+            href="/dashboard/optimization"
+            label="Review optimization"
+          >
+            Test output, duration and failures will appear after a proposed
+            patch is tested.
+          </Empty>
+        )}
       </Panel>
     </>
   );

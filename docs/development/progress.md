@@ -95,3 +95,9 @@ Implemented [optimization review](../ai/optimization-agent.md) from cited analys
 Tightened resource matching to require an exact diagnostic row and positive per-resource measurement. Fixed usage accounting for cancelled attempts and preserved rollback from the authenticated stored edit even when eligibility changes. Verified contention handling, authorization and encrypted persistence using PostgreSQL fixtures.
 
 npm run lint, npm run typecheck, npm test (45 passed), npm run build, npm run test:services, npm run test:browser (nine passed) and npm run test:audit passed. Lighthouse 13.9.1 measured the bundled sample at 99 with zero supported findings. This was a pipeline regression check only. No live paid optimization or application-level candidate comparison was run. Phase 6 live acceptance remains open.
+
+## Phase 7 controlled regression validation
+
+Added TestRun scheduling, signed worker access, a revision-specific gate, encrypted logs and the Test this revision dashboard flow. Both versions of the controlled React priority edit passed Node tests, static builds and Playwright homepage checks. The negative control failed the candidate project test and smoke check despite a successful build. No OpenAI call or connected repository write was needed.
+
+Local checks passed for lint, strict type checking, 48 unit tests, production build, ten Chrome tests, service checks, the bundled Lighthouse audit and the controlled regression exercise. The PostgreSQL regression test injected queue and executor adapters. The Docker fixture exercised the runner separately. Full live GitHub patch execution through the queue and Next.js export coverage remain open. See [setup and limitations](../testing/regression.md).

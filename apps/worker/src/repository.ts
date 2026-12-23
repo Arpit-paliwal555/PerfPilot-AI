@@ -9,7 +9,7 @@ export const snapshotSchema = z.strictObject({
   files: z.record(z.string(), z.string()),
   framework: z.enum(["React", "Next.js"]),
 });
-type Snapshot = z.infer<typeof snapshotSchema>;
+export type Snapshot = z.infer<typeof snapshotSchema>;
 export class BuildError extends Error {
   constructor(message: string) {
     super(message);
@@ -82,7 +82,7 @@ export function dependencies({ files, framework }: Snapshot) {
   }
 }
 
-async function prepare(snapshot: Snapshot, dir: string) {
+export async function prepare(snapshot: Snapshot, dir: string) {
   const list = dependencies(snapshot);
   let index = 0,
     total = 0;
@@ -133,7 +133,7 @@ async function prepare(snapshot: Snapshot, dir: string) {
   return list.map((x) => x.dir);
 }
 
-async function isolated(input: Buffer, dir?: string) {
+export async function isolated(input: Buffer, dir?: string, smoke = false) {
   const name = "perfpilot-" + randomUUID();
   const script = await readFile(
     join(
@@ -166,6 +166,7 @@ async function isolated(input: Buffer, dir?: string) {
     "--entrypoint=node",
     "-i",
   ];
+  if (smoke) args.push("-e", "PERFPILOT_SMOKE=1");
   if (dir)
     args.push(
       "--mount",
@@ -174,7 +175,11 @@ async function isolated(input: Buffer, dir?: string) {
       "/tmp",
     );
   args.push(
-    dir ? "node:24-bookworm-slim" : "perfpilot-lighthouse:local",
+    dir
+      ? "node:24-bookworm-slim"
+      : smoke
+        ? "perfpilot-regression:local"
+        : "perfpilot-lighthouse:local",
     dir ? "--input-type=commonjs" : "--input-type=module",
     "-e",
     script,

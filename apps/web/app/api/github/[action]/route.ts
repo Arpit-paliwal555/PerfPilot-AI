@@ -13,6 +13,7 @@ async function forward(req: NextRequest, context: Context) {
           "audits",
           "analysis",
           "report",
+          "tests",
           "optimization",
         ]
       : [
@@ -21,6 +22,7 @@ async function forward(req: NextRequest, context: Context) {
           "disconnect",
           "audits",
           "analysis",
+          "tests",
           "optimization",
         ];
   if (!allowed.includes(action)) return new Response(null, { status: 404 });
@@ -38,7 +40,8 @@ async function forward(req: NextRequest, context: Context) {
       action === "disconnect" ||
       action === "audits" ||
       action === "analysis" ||
-      action === "optimization"
+      action === "optimization" ||
+      action === "tests"
     ) {
       if (
         !req.headers.get("content-type")?.startsWith("application/json") ||
@@ -58,7 +61,9 @@ async function forward(req: NextRequest, context: Context) {
     if (action === "report")
       url.searchParams.set("id", req.nextUrl.searchParams.get("id") ?? "");
     if (
-      (action === "analysis" || action === "optimization") &&
+      (action === "analysis" ||
+        action === "optimization" ||
+        action === "tests") &&
       req.method === "GET"
     )
       url.searchParams.set(

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { PatchReview } from "@perfpilot/shared";
 import { Button } from "./ui/button";
@@ -142,6 +143,16 @@ export function PatchPanel({ findingId }: { findingId: string }) {
           <Button disabled={busy} onClick={submit}>
             {patch.applied ? "Roll back patch" : "Apply in isolation"}
           </Button>
+          {patch.applied && (
+            <Link
+              className="block accent underline"
+              href={
+                "/dashboard/tests?findingId=" + encodeURIComponent(findingId)
+              }
+            >
+              Test this revision
+            </Link>
+          )}
         </article>
       ) : configured ? (
         <div className="space-y-4">

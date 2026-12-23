@@ -53,3 +53,9 @@ Codex implemented citation and resource matching, typed edit selection, isolated
 ## Phase 6 review of 37e691d
 
 Codex compared the branch with AGENTS.md and the patch acceptance criteria. A new unit case reproduced acceptance of a URL nested under a different resource. The database fixture also failed with the new pre-call revocation assertion. After fixes the suites passed. Inspection of the installed Lighthouse image audit and saved diagnostic field names informed the per-rule measurement checks. The database fixture issued two simultaneous apply commands for one revision and verified one success, one rejection and successful rollback. No connected repository was modified.
+
+## Phase 7
+
+Codex preserved the Phase 6 review in 3a8caeb and implemented a versioned regression gate on a separate branch. Built the Playwright runner from the installed package and the existing Chromium image. The React priority patch passed six real Docker checks. The deliberately broken candidate built successfully but returned project exit 1 and smoke verdict 1 with an exception and empty page. Local encrypted evidence IDs are e42e2703-4b7e-4bcd-91c9-24993fdfaf21 and 354fc124-829f-4a86-95ec-7a1f46e047ec respectively.
+
+The development process exited during the heavy checks. Subsequent checks ran sequentially. Fixed two missing global declarations and scoped concurrency accounting after an unrelated pending suite blocked the database fixture. The service fixture uses an injected queue and test executor to check revision binding, duplicate submission, authorization and encrypted storage independently of the Docker exercise.

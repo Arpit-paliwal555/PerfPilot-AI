@@ -4,6 +4,10 @@ import assert from "node:assert/strict";
 import { PrismaClient } from "@prisma/client";
 import { githubStore } from "../src/github/store";
 import { databaseUrl } from "@perfpilot/config";
+import { proof } from "@perfpilot/config/dist/audit";
+import { testsFor, regressionInput } from "../src/regression";
+import { processTests } from "../../worker/src/test-job";
+import type { Queue } from "bullmq";
 import { review } from "../src/ai/optimization";
 import { analyze } from "../src/ai/service";
 import { sealReport } from "../../worker/src/report";
@@ -308,6 +312,82 @@ async function verify() {
     const applied = winner.value;
     assert.equal(applied?.applied, true);
     assert.deepEqual(await review(ctx), applied);
+    assert.ok(applied);
+    const queued: string[] = [];
+    const queue = {
+      add: async (name: string, payload: { id: string }) => {
+        assert.equal(name, "regression");
+        assert.deepEqual(Object.keys(payload), ["id"]);
+        queued.push(payload.id);
+      },
+    } as unknown as Queue;
+    const request = { queue, sessionHash: sid, userId: key };
+    const pending = await testsFor(db, applied, request);
+    assert.deepEqual(await testsFor(db, applied, request), pending);
+    const id = pending.runId;
+    assert.ok(id);
+    assert.deepEqual(queued, [id]);
+    const sourceProvider = {
+      ...ctx.provider,
+      inspect: async (...args: Parameters<Provider["inspect"]>) => {
+        args[2]?.snapshot?.({
+          "src/main.tsx": Buffer.from(source).toString("base64"),
+        });
+        return item;
+      },
+    };
+    const input = (snapshot: boolean, signature: string) =>
+      regressionInput(
+        db,
+        sourceProvider,
+        store,
+        tokenKey,
+        ctx.access,
+        { id, snapshot },
+        signature,
+      );
+    await assert.rejects(input(true, "bad"), { status: 403 });
+    await processTests(
+      db,
+      { id, data: { id } },
+      async (runId, snapshot) => {
+        const pair = await input(
+          snapshot,
+          proof("tests:" + snapshot + ":" + runId),
+        );
+        return pair ? Response.json(pair) : new Response(null, { status: 204 });
+      },
+      async (pair, verify) => {
+        await verify();
+        assert.equal(
+          Buffer.from(pair.replacement, "base64").toString(),
+          source.replace(" async ", ' async fetchPriority="low" '),
+        );
+        return {
+          logs: { fixture: "private fixture log" },
+          checks: [
+            {
+              variant: "candidate",
+              check: "project",
+              ms: 10,
+              status: "failed",
+              exit: 1,
+              detail: "Test failure",
+            },
+          ],
+        };
+      },
+    );
+    const failed = await testsFor(db, applied);
+    assert.equal(failed.eligible, false);
+    assert.equal(failed.status, "FAILED");
+    assert.equal(failed.checks[0]?.exit, 1);
+    assert.ok(!JSON.stringify(failed).includes("private fixture log"));
+    const record = await db.testRun.findUniqueOrThrow({ where: { id } });
+    assert.ok(
+      record.reportRef?.startsWith("sealed:") &&
+        !record.reportRef.includes("private fixture log"),
+    );
     await assert.rejects(review(ctx, command), { status: 422 });
     const restored = await review(ctx, {
       ...command,
@@ -401,7 +481,11 @@ async function verify() {
     }
   }
 }
-verify().catch(() => {
-  console.error("Onboarding database check failed");
+verify().catch((error: unknown) => {
+  const line =
+    error instanceof Error
+      ? error.stack?.match(/onboarding\.ts:(\d+)/)?.[1]
+      : undefined;
+  console.error("Onboarding database check failed", line ?? "unknown");
   process.exitCode = 1;
 });
