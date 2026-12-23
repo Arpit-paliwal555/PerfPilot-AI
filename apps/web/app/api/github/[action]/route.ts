@@ -6,8 +6,23 @@ async function forward(req: NextRequest, context: Context) {
   const { action } = await context.params;
   const allowed =
     req.method === "GET"
-      ? ["session", "start", "repositories", "audits", "analysis", "report"]
-      : ["logout", "repositories", "disconnect", "audits", "analysis"];
+      ? [
+          "session",
+          "start",
+          "repositories",
+          "audits",
+          "analysis",
+          "report",
+          "optimization",
+        ]
+      : [
+          "logout",
+          "repositories",
+          "disconnect",
+          "audits",
+          "analysis",
+          "optimization",
+        ];
   if (!allowed.includes(action)) return new Response(null, { status: 404 });
   const headers = new Headers();
   const session = req.cookies.get("pp_session")?.value;
@@ -22,7 +37,8 @@ async function forward(req: NextRequest, context: Context) {
       action === "repositories" ||
       action === "disconnect" ||
       action === "audits" ||
-      action === "analysis"
+      action === "analysis" ||
+      action === "optimization"
     ) {
       if (
         !req.headers.get("content-type")?.startsWith("application/json") ||
@@ -41,7 +57,10 @@ async function forward(req: NextRequest, context: Context) {
     const url = new URL("/api/github/" + action, apiOrigin());
     if (action === "report")
       url.searchParams.set("id", req.nextUrl.searchParams.get("id") ?? "");
-    if (action === "analysis" && req.method === "GET")
+    if (
+      (action === "analysis" || action === "optimization") &&
+      req.method === "GET"
+    )
       url.searchParams.set(
         "findingId",
         req.nextUrl.searchParams.get("findingId") ?? "",
@@ -57,7 +76,9 @@ async function forward(req: NextRequest, context: Context) {
       body,
       cache: "no-store",
       redirect: "manual",
-      signal: AbortSignal.timeout(action === "analysis" ? 180000 : 28000),
+      signal: AbortSignal.timeout(
+        action === "analysis" || action === "optimization" ? 180000 : 28000,
+      ),
     });
     for (const cookie of res.headers.getSetCookie())
       out.append("set-cookie", cookie);

@@ -43,3 +43,7 @@ The gpt-5-mini metadata endpoint returned 200 but Responses rejected generation 
 ## Phase 5B
 
 Repository measurement uses Lighthouse and deterministic parsing. The worker does not submit source to a model. No live model output or AI quality claim is associated with the measured scores.
+
+## Phase 6
+
+The optimizer uses gpt-5.4-mini with high effort to assess constrained edit choices and loading order. Deterministic validation controls the only source mutations. The SDK fixture checked the high effort request, disabled storage, masked asset and path, and usage extraction. The PostgreSQL test injected a decision and token counts. Neither test establishes live model quality or spend.

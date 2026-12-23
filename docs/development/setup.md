@@ -25,3 +25,7 @@ Follow the [audit engine setup](../architecture/audit-engine.md) for Docker imag
 ## Optional investigations
 
 Apply migrations and configure OPENAI_API_KEY on the API server. Keep GitHub and audit configuration active. See [setup and consent](../ai/root-cause-agent.md) and [local tests](../testing/ai-evaluations.md).
+
+## Patch proposals
+
+Use the same API keys and migrations as investigations. Run npm ci after updating to register TypeScript as an API runtime parser. From a cited analysis select Review optimization, authorize model use and generate a proposal. Check [eligibility and risks](../ai/optimization-agent.md). Never grant GitHub write scopes for this workflow.

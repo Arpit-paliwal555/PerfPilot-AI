@@ -45,3 +45,7 @@ Codex verified GitHub App identity and read-only permissions with the App API, a
 ## Phase 5B
 
 Codex continued the existing implementation, checked the saved report through the server decryption and projection code, bounded lockfile paths and added browser coverage. Excluded local evidence from lint and declared the CommonJS runner global. The first sample regression matched duplicate metric labels. Scoping to the selected run summary preserved the raw metric assertion and the repeat passed, including reload and revoked access.
+
+## Phase 6
+
+Codex implemented citation and resource matching, typed edit selection, isolated reversible changes, encrypted evidence, review controls and tests. A live proxy check exposed a plain-text origin denial interpreted as a service failure. The API now responds with JSON and the proxy returned 401 for anonymous reads and writes and 403 for a rejected origin. The initial service probe hit a temporarily unavailable API listener. After readiness returned the service tests passed, including stale revisions and wrong-owner checks. A concurrent repeat type check terminated inside Node after an earlier successful run. Running npm run typecheck separately on the final changes passed.

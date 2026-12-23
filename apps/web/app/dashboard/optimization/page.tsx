@@ -1,14 +1,24 @@
+import { PatchPanel } from "../../../components/patch-panel";
 import { Heading, Review } from "../../../components/panels";
 
 export const metadata = { title: "Optimization review" };
-export default function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ findingId?: string }>;
+}) {
+  const { findingId } = await searchParams;
   return (
     <>
       <Heading
         title="Optimization review"
         description="Inspect proposed changes and verification evidence."
       />
-      <Review />
+      {findingId ? (
+        <PatchPanel key={findingId} findingId={findingId} />
+      ) : (
+        <Review />
+      )}
     </>
   );
 }

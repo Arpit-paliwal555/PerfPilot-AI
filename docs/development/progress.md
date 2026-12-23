@@ -85,3 +85,7 @@ All four migrations current. App authentication succeeded with one selected-repo
 ## Phase 5B
 
 Added offline repository builds, progress, separate histories and on-demand Lighthouse diagnostics. Validated lint, typecheck, build, 39 unit tests, 8 Chrome tests, live services and the sample Lighthouse integration. See [measurement scope](../testing/audit-tests.md). Next.js export verification remains open. OpenAI is optional.
+
+## Phase 6
+
+Implemented [optimization review](../ai/optimization-agent.md) from cited analyses with consent, a one-file diff, encrypted application and rollback. Lint, type checking, production build, 44 unit tests, nine Chrome tests and live PostgreSQL and worker checks passed. The SDK and browser tests used fixtures. No paid inference, connected repository writes, candidate app tests or performance gains were verified. Phase 7 covers application-level regression checks.

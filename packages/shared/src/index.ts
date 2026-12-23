@@ -108,3 +108,20 @@ export function processProbe(job: { name: string }): ProbeResult {
   if (job.name !== "ping") throw new Error("Unsupported job");
   return { worker: "ok" };
 }
+
+export type PatchReview = {
+  id: string;
+  revision: number;
+  applied: boolean;
+  commit: string;
+  rule: string;
+  path: string;
+  line: number;
+  before: string;
+  after: string;
+  plan: string;
+  risk: string;
+  explanation: string;
+  impact: string;
+  observed: string;
+};

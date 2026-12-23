@@ -16,3 +16,7 @@
 ## Offline repository measurements
 
 Use a reserved internal target to reuse audit ownership, queue and encrypted storage. Keep deployed and built histories separate because external services are unavailable in the offline runner. Separate dependency retrieval, untrusted build and browser execution to keep credentials and host network access out of repository code.
+
+## Constrained patch generation
+
+The model selects an edit ID from parsed source evidence. Neither the model nor the client can supply paths, diff text or commands. A versioned, encrypted sparse overlay keeps unmodified files at the selected revision and avoids executing untrusted checkouts on the API host. The API depends on the same TypeScript 5.9.3 version already locked for development to parse JSX.

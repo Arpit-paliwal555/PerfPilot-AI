@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Investigation } from "@perfpilot/shared";
 import { Button } from "./ui/button";
@@ -139,6 +140,17 @@ export function Report({ report: r }: { report: Investigation }) {
           ))}
         </dl>
       </section>
+      {r.references.length > 0 && (
+        <Link
+          className="accent underline"
+          href={
+            "/dashboard/optimization?findingId=" +
+            encodeURIComponent(r.findingId)
+          }
+        >
+          Review optimization
+        </Link>
+      )}
     </article>
   );
 }

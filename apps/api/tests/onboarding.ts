@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { PrismaClient } from "@prisma/client";
 import { githubStore } from "../src/github/store";
 import { databaseUrl } from "@perfpilot/config";
+import { review } from "../src/ai/optimization";
 import { analyze } from "../src/ai/service";
 import { sealReport } from "../../worker/src/report";
 import type { Provider } from "../src/github/domain";
@@ -97,8 +98,16 @@ async function verify() {
     assert.equal(audit.status, "PENDING");
     process.env.AUDIT_KEY = randomBytes(32).toString("hex");
     const rule = "image-delivery-insight";
+    const scriptRule = "unused-javascript";
     const lab = {
+      finalUrl: "https://fixture.test/",
       audits: {
+        [scriptRule]: {
+          id: scriptRule,
+          score: 0,
+          details: { items: [{ url: "https://fixture.test/chart.js" }] },
+        },
+        "total-blocking-time": { id: "total-blocking-time", numericValue: 500 },
         [rule]: {
           id: rule,
           score: 0,
@@ -181,6 +190,113 @@ async function verify() {
       },
     }));
     assert.deepEqual(await analyze(params, never), result);
+    const script = await db.auditFinding.create({
+      data: {
+        auditId: key,
+        status: "SUCCEEDED",
+        severity: "HIGH",
+        rule: scriptRule,
+        summary: "fixture",
+      },
+    });
+    const findingId = script.id;
+    await db.aIAnalysis.create({
+      data: {
+        findingId,
+        model: "fixture",
+        status: "SUCCEEDED",
+        report: {
+          rule: scriptRule,
+          findingId,
+          commit: item.commit,
+          references: [{ path: "src/main.tsx", start: 2, end: 2 }],
+        },
+      },
+    });
+    let source =
+      'export const App=()=> (\n<script async src="/chart.js"></script>\n)';
+    const ctx = {
+      ...params,
+      findingId,
+      provider: {
+        ...provider,
+        inspect: async (...args: Parameters<Provider["inspect"]>) => {
+          args[2]?.visit("src/main.tsx", source);
+          return item;
+        },
+      },
+    };
+    const generate = { findingId, action: "generate", consent: true } as const;
+    await assert.rejects(
+      review(
+        { ...ctx, access: async () => ({ ...item, commit: "b".repeat(40) }) },
+        generate,
+        never,
+      ),
+      { status: 403 },
+    );
+    await assert.rejects(review(ctx, generate, never), { status: 503 });
+    const draft = await review(ctx, generate, async () => ({
+      output: {
+        choice: "E0",
+        explanation: "This competes with page resources.",
+        impact: "Paint may occur sooner.",
+      },
+      inputTokens: 20,
+      outputTokens: 11,
+      requestId: undefined,
+    }));
+    assert.ok(draft);
+    await assert.rejects(
+      review({
+        ...ctx,
+        session: { ...session, user: { ...user, id: key + "other" } },
+      }),
+      { status: 403 },
+    );
+    await assert.rejects(
+      review({
+        ...ctx,
+        access: async () => ({ ...item, commit: "b".repeat(40) }),
+      }),
+      { status: 403 },
+    );
+    assert.deepEqual(await review(ctx, generate, never), draft);
+    const stored = await db.codePatch.findUniqueOrThrow({
+      where: { id: draft.id },
+    });
+    assert.ok(!stored.artifactRef.includes("chart.js"));
+    const command = {
+      findingId,
+      id: draft.id,
+      revision: 1,
+      action: "apply",
+    } as const;
+    source += " ";
+    await assert.rejects(review(ctx, command), { status: 422 });
+    source = source.slice(0, -1);
+    const applied = await review(ctx, command);
+    assert.equal(applied?.applied, true);
+    assert.deepEqual(await review(ctx), applied);
+    await assert.rejects(review(ctx, command), { status: 422 });
+    const restored = await review(ctx, {
+      ...command,
+      revision: 2,
+      action: "rollback",
+    });
+    assert.equal(restored?.applied, false);
+    assert.equal(restored?.revision, 3);
+    assert.equal(
+      await db.agentExecution.count({
+        where: {
+          agent: "optimizer",
+          auditId: key,
+          status: "SUCCEEDED",
+          usage: { some: { inputTokens: 20 } },
+        },
+      }),
+      1,
+    );
     const executions = await db.agentExecution.findMany({
       where: { findingKey: finding.id },
       include: { usage: true },

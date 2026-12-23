@@ -33,3 +33,7 @@ PostgreSQL and Redis use separate local volumes. The API and worker import serve
 ## Phase 5
 
 An authenticated investigation request reads encrypted evidence and commit-pinned GitHub files. The API performs bounded, read-only retrieval. A single-turn [agent](../ai/root-cause-agent.md) receives selected data and returns a constrained hypothesis. Only validated output is saved. The Next.js analysis page separates observations, hypotheses and actions.
+
+## Phase 6
+
+The [patch workflow](patch-workflow.md) connects a successful investigation to consent-based planning, validated review and a private sparse working tree. The web client receives a PatchReview and sends versioned commands. Only the server reads the complete source. No new GitHub scopes or database migrations are required.

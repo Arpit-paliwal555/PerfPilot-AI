@@ -21,6 +21,7 @@ import {
 } from "./github/domain";
 import type { Store } from "./github/store";
 import type { Request } from "express";
+import { review, change } from "./ai/optimization";
 import { analyze } from "./ai/service";
 
 export type AuditServices = { db: PrismaClient; queue: Queue };
@@ -42,6 +43,36 @@ export function auditRoutes(
     return repo;
   }
   const findingKey = z.string().cuid();
+  async function patchContext(req: Request, findingId: string) {
+    const session = await requireSession(req);
+    return {
+      session,
+      db,
+      provider,
+      findingId,
+      access: async (id: string) => {
+        const repo = await selected(session, id);
+        if ((await requireSession(req)).user.id !== session.user.id)
+          throw new AccessError(403);
+        return repo;
+      },
+    };
+  }
+  router.get("/optimization", async (req, res) => {
+    const context = await patchContext(
+      req,
+      findingKey.parse(req.query.findingId),
+    );
+    res.json({
+      patch: await review(context),
+      configured: !!process.env.OPENAI_API_KEY,
+    });
+  });
+  router.post("/optimization", json, async (req, res) => {
+    const command = change.parse(req.body);
+    const context = await patchContext(req, command.findingId);
+    res.json({ patch: await review(context, command) });
+  });
   router.get("/analysis", async (req, res) => {
     const session = await requireSession(req);
     const finding = await db.auditFinding.findFirst({
