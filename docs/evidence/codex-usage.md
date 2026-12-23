@@ -37,3 +37,7 @@ Codex inspected GitHub access, Prisma and encrypted audit data, implemented the 
 ## 2026-12-23 Phase 5 review
 
 Codex reviewed the implementation against AGENTS.md and PLANS.md. Changed evidence selection and added a regression for false name matches, adjacent private content, signed queries and carriage-return line positions. Ran npm test, npm run lint, npm run typecheck, npm run build, npm run test:browser, npm run test:services and npm run test:audit. Each passed locally. Git ignores .env and the local audit evidence directory.
+
+## 2026-12-23 Local configuration check
+
+Codex verified GitHub App identity and read-only permissions with the App API, and listed one selected repository using a metadata grant. The local sign-in redirect included PKCE, the expected callback and an HttpOnly cookie. OpenAI verification used synthetic inputs only. No private repository source was submitted.

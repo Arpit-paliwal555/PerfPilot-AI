@@ -4,7 +4,7 @@ import { answer, type Evidence } from "./evidence";
 export function plan(e: Evidence) {
   const complex = e.candidates.length > 0;
   return {
-    model: "gpt-5-mini",
+    model: "gpt-5.4-mini",
     effort: complex ? ("high" as const) : ("low" as const),
     rationale: complex
       ? "Compare code candidates with the measured diagnostic and assess competing explanations."

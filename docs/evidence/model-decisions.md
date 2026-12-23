@@ -35,3 +35,7 @@ Configured gpt-5-mini for a bounded single-turn task. The policy test selects lo
 ## 2026-12-23 Phase 5 review
 
 No live model call was made and no model selection changed. Three SDK transport fixtures checked high effort, JSON schema and disabled response storage. The policy test checked low effort with empty candidates. A constructed image example showed that only the resource basename should support confidence. The local Lighthouse sample scored 94 with zero supported findings. No model accuracy, cost, live mistakes or performance gains can be inferred from these results.
+
+## 2026-12-23 Credential verification
+
+The gpt-5-mini metadata endpoint returned 200 but Responses rejected generation with model_not_found and a deprecation message. The project model list included gpt-5.4-mini. A synthetic SDK request using that replacement returned credit_balance_exhausted. Updated the configured model and transport assertion. No live model output was received. Paid evaluation is blocked until API credit is available.

@@ -77,3 +77,7 @@ Applied 202612230002_investigation. Added consent-gated analysis, a pinned GitHu
 ## 2026-12-23 Phase 5 review of e69b075 - acceptance pending
 
 Narrowed source excerpts to literal resource attributes and import expressions. Corrected basename matching and line numbers for alternate line endings. Lint, typecheck, production build, 35 automated tests, seven Chrome tests, Redis worker checks, PostgreSQL investigation fixtures and the local Lighthouse run passed. The sample had zero supported findings. OPENAI_API_KEY and GITHUB_APP_ID were absent. Live GitHub authorization, model behavior and adversarial evaluation remain open.
+
+## 2026-12-23 Live setup checks
+
+All four migrations current. App authentication succeeded with one selected-repository installation. Personal OAuth and deployment auditing remain unverified. The updated gpt-5.4-mini configuration passed build, lint, type checking and 35 automated tests. Live inference is blocked by the OpenAI API credit balance. Phase 5 remains open.

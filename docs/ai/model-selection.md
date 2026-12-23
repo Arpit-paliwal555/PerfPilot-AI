@@ -1,6 +1,6 @@
 # Model selection
 
-The API uses [GPT-5 mini](https://developers.openai.com/api/docs/models/gpt-5-mini) with the [TypeScript Agents SDK](https://openai.github.io/openai-agents-js/guides/agents/) and OpenAI Responses. This is a bounded structured extraction and reasoning task. Model suitability has not been benchmarked here.
+The API uses [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) with the [TypeScript Agents SDK](https://openai.github.io/openai-agents-js/guides/agents/) and OpenAI Responses. The previous model returned a deprecation error during generation despite a successful metadata lookup. Live output quality remains unverified.
 
 | Input available | Reasoning effort | Rationale |
 | --- | --- | --- |

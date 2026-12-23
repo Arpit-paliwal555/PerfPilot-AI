@@ -70,6 +70,7 @@ for (const [rule, key, name, line, fix] of cases)
       fetch: async (_url, init) => {
         called = true;
         const body = JSON.parse(String(init?.body));
+        assert.equal(body.model, "gpt-5.4-mini");
         assert.equal(body.reasoning.effort, "high");
         assert.equal(body.store, false);
         assert.equal(body.text.format.type, "json_schema");
