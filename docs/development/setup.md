@@ -41,3 +41,8 @@ Use the [current fixture setup](../testing/regression-tests.md) and [sandbox req
 ## Performance comparisons
 
 Run `npm run generate` and `npm run migrate` with PostgreSQL available before restarting the API and worker. Use the verification and Lighthouse images described in the [benchmark procedure](../testing/benchmark-methodology.md). Run `npm run test:experiment` on an idle host. The static /dashboard/tests/sample snapshot stays fixed across local reruns.
+
+
+## Phase 9 draft publication
+
+For optional draft publishing, follow the [migration, GitHub permission and approval steps](../integrations/pull-request-workflow.md). Leave GITHUB_DRAFTS unset for ordinary read-only use.

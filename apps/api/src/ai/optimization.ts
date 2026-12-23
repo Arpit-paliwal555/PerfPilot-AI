@@ -202,7 +202,18 @@ export async function review(
     const revision = saved.revision + 1;
     await db.$transaction(async (tx) => {
       const result = await tx.codePatch.updateMany({
-        where: { id: saved.id, revision: saved.revision },
+        where: {
+          id: saved.id,
+          revision: saved.revision,
+          NOT: {
+            pullRequest: {
+              is: {
+                status: "PENDING",
+                updatedAt: { gt: new Date(Date.now() - 300000) },
+              },
+            },
+          },
+        },
         data: {
           revision,
           artifactRef: seal(a, binding(revision)),

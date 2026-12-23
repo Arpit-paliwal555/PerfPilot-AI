@@ -45,3 +45,8 @@ The [regression workflow](regression.md) uses TestRun, the existing queue, signe
 ## Performance experiments
 
 The [comparison worker](performance-validation.md) measures the exact static outputs of isolated checks. PostgreSQL retains attempt history and encrypted Lighthouse reports. The dashboard receives summaries only.
+
+
+## Phase 9 draft publication
+
+The [publication service](../integrations/pull-request-workflow.md) uses the latest passing experiment, an encrypted patch and live GitHub authorization. A database reservation and a create-only branch support retries across API interruptions.

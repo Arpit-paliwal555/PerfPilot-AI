@@ -75,3 +75,8 @@ No input was sent to OpenAI or published to a connected repository. These are co
 ## Phase 8
 
 Codex implemented experiment admission, isolated build reuse, comparison rules, encrypted persistence and the dashboard. The first sample exposed a missing favicon. Added an inline icon to both variants and repeated all six measurements. Retained both attempts locally and published only a sanitized [sample summary](verified-improvements.md). Browser checks covered failed history and the read-only sample. Database fixtures exercised interruption and retry handling.
+
+
+## Phase 9 draft publication
+
+Codex implemented the preview and approval flow, additive migration, GitHub adapter, failure recovery and tests. Mock operations preceded the [approved documentation-only GitHub test](../testing/github-integration-tests.md). The installed App lacked write permissions. No optimization was published or merged.

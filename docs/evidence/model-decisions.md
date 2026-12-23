@@ -63,3 +63,8 @@ No model was called. The controlled fixture used the constrained Phase 6 priorit
 ## Phase 8
 
 The worker uses deterministic measurement budgets and matched pairs. The sample used a controlled source edit without a model call. The measured spread prevented a directional conclusion.
+
+
+## Phase 9 draft publication
+
+Draft titles and descriptions are deterministic. The server quotes the stored analysis hypothesis and renders measured medians, risks and check outcomes. No additional model was invoked for publication. The live transport test used approved documentation text without AI or performance data.

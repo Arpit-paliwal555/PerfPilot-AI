@@ -18,6 +18,7 @@ async function forward(req: NextRequest, context: Context) {
         ]
       : [
           "logout",
+          "draft",
           "repositories",
           "disconnect",
           "audits",
@@ -36,6 +37,7 @@ async function forward(req: NextRequest, context: Context) {
     if (!origin) return new Response(null, { status: 403 });
     headers.set("origin", origin);
     if (
+      action === "draft" ||
       action === "repositories" ||
       action === "disconnect" ||
       action === "audits" ||
@@ -82,7 +84,9 @@ async function forward(req: NextRequest, context: Context) {
       cache: "no-store",
       redirect: "manual",
       signal: AbortSignal.timeout(
-        action === "analysis" || action === "optimization" ? 180000 : 28000,
+        action === "draft" || action === "analysis" || action === "optimization"
+          ? 180000
+          : 28000,
       ),
     });
     for (const cookie of res.headers.getSetCookie())

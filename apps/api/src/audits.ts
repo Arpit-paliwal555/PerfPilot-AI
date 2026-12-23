@@ -1,3 +1,4 @@
+import { approval, draftState, publish } from "./publication";
 import { testsFor, regressionInput } from "./regression";
 import { history, startExperiment } from "./experiments";
 import { Router } from "express";
@@ -73,6 +74,10 @@ export function auditRoutes(
     if (pair) res.json(pair);
     else res.sendStatus(204);
   });
+  router.post("/draft", json, async (req, res) => {
+    const input = approval.parse(req.body);
+    res.json(await publish(await patchContext(req, input.findingId), input));
+  });
   router.get("/tests", async (req, res) => {
     const context = await patchContext(
       req,
@@ -92,10 +97,12 @@ export function auditRoutes(
           checks: [],
           eligible: false,
         };
+    const experiments = await history(db, patch);
     res.json({
       ...gate,
       applied: patch.applied,
-      experiments: await history(db, patch),
+      experiments,
+      draft: await draftState(context, patch, experiments[0], gate.eligible),
     });
   });
   router.post("/tests", json, async (req, res) => {

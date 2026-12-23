@@ -162,6 +162,7 @@ export function githubProvider(
       };
     },
     discover,
+    draftRequest: request,
     async inspect(session, repo, investigation) {
       const [account, name] = repo.name.split("/");
       const path = { owner: account, repo: name };

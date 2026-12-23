@@ -1,3 +1,6 @@
+import { compare } from "../../worker/src/experiment";
+import { draftState, publish } from "../src/publication";
+import { createHash } from "node:crypto";
 import { startExperiment, history } from "../src/experiments";
 import { processExperiment } from "../../worker/src/experiment-job";
 import { openReport } from "../src/ai/evidence";
@@ -216,6 +219,7 @@ async function verify() {
       data: {
         findingId,
         model: "fixture",
+        explanation: "Loading scripts may compete for bandwidth.",
         status: "SUCCEEDED",
         report: {
           rule: scriptRule,
@@ -489,6 +493,94 @@ async function verify() {
       }),
     );
     assert.equal((await history(db, applied)).length, 2);
+
+    process.env.GITHUB_DRAFTS = "true";
+    assert.ok(
+      (await draftState(ctx, applied, (await history(db, applied))[0], true))
+        ?.blocked,
+    );
+    await startExperiment(db, applied, experimentQueue, key, sid, second);
+    const third = experiments[2]!;
+    await processExperiment(
+      db,
+      { id: third, data: { id: third } },
+      auth,
+      async (_pair, _verify, save) => {
+        const samples = (
+          [
+            "baseline",
+            "candidate",
+            "candidate",
+            "baseline",
+            "baseline",
+            "candidate",
+          ] as const
+        ).map((variant, i) => ({
+          variant,
+          ordinal: i + 1,
+          score: 90,
+          lcpMs: variant === "baseline" ? 2000 : 1600,
+          fcpMs: 1200,
+          tbtMs: 40,
+          cls: 0,
+          speedIndexMs: 1450,
+        }));
+        for (const r of samples)
+          await save(r.ordinal, r.variant, { fixture: true });
+        return {
+          summary: { ...compare(samples), samples, checks: green },
+          logs: {},
+        };
+      },
+    );
+    const preview = (
+      await draftState(ctx, applied, (await history(db, applied))[0], true)
+    )?.preview;
+    assert.ok(preview);
+    assert.match(preview.body, /lcpMs .*2000 .*1600/);
+    const inputDraft = {
+      findingId,
+      digest: preview.digest,
+      approveBranchAndDraft: true as const,
+    };
+    const head = "b".repeat(40);
+    const mock = {
+      ...ctx,
+      provider: {
+        ...ctx.provider,
+        draftRequest: async (_token: string, route: string) => {
+          if (route.includes("/git/commits/"))
+            return { tree: { sha: item.commit } };
+          if (route.includes("/git/trees/"))
+            return {
+              truncated: false,
+              tree: [
+                {
+                  path: applied.path,
+                  mode: "100644",
+                  sha: createHash("sha1")
+                    .update("blob " + Buffer.byteLength(source) + "\0" + source)
+                    .digest("hex"),
+                },
+              ],
+            };
+          if (route.endsWith("/git/trees") || route.endsWith("/git/commits"))
+            return { sha: head };
+          throw new Error("Injected network interruption");
+        },
+      },
+    };
+    await assert.rejects(
+      publish(mock, { ...inputDraft, digest: "0".repeat(64) }),
+      { status: 422 },
+    );
+    await assert.rejects(publish(mock, inputDraft), { status: 503 });
+    const failedDraft = await db.pullRequest.findUniqueOrThrow({
+      where: { patchId: applied.id },
+    });
+    assert.equal(failedDraft.status, "FAILED");
+    assert.equal(failedDraft.headSha, head);
+    await db.pullRequest.delete({ where: { id: failedDraft.id } });
     const restored = await review(ctx, {
       ...command,
       revision: 2,
@@ -566,7 +658,9 @@ async function verify() {
     console.log("Onboarding database fixture passed");
   } finally {
     try {
-      await db.pullRequest.deleteMany({ where: { patchId: key } });
+      await db.pullRequest.deleteMany({
+        where: { OR: [{ patchId: key }, { approvedBy: key }] },
+      });
       await db.audit.deleteMany({ where: { id: key } });
       await db.gitHubInstallation.deleteMany({ where: { id: key } });
       await db.user.deleteMany({ where: { id: key } });

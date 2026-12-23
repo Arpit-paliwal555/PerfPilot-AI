@@ -1,4 +1,5 @@
 "use client";
+import { DraftPanel } from "./draft-panel";
 import { ComparisonPanel } from "./comparison-panel";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -119,6 +120,13 @@ export function RegressionPanel({ findingId }: { findingId: string }) {
             Revision {data.revision} / {data.commit.slice(0, 10)}
           </p>
           <ComparisonPanel data={data} busy={busy} start={() => start(true)} />
+          {data.draft && (
+            <DraftPanel
+              key={data.draft.url ?? data.draft.preview?.digest ?? "blocked"}
+              state={data.draft}
+              findingId={findingId}
+            />
+          )}
           <p role="status" className="font-semibold">
             {data.eligible
               ? "All checks passed. Ready for performance verification."

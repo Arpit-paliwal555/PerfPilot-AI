@@ -7,6 +7,11 @@ import type {
 
 export type Session = { user: GitHubIdentity; token: string; expires: number };
 export interface Provider {
+  draftRequest?: (
+    token: string,
+    route: string,
+    params?: Record<string, unknown>,
+  ) => Promise<unknown>;
   login(code: string, verifier: string): Promise<Session>;
   discover(session: Session): Promise<GitHubRepository[]>;
   inspect(

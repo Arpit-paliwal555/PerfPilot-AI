@@ -66,6 +66,18 @@ test("fixture experiment shows signed changes, all runs and failed attempts", as
         eligible: true,
         checks: [],
         status: "SUCCEEDED",
+        draft: started
+          ? {
+              preview: {
+                repository: "fixture/site",
+                base: "main",
+                title: "fixture",
+                body: "example",
+                digest: "a".repeat(64),
+                experimentId: success.id,
+              },
+            }
+          : undefined,
         experiments: started ? [success, failed] : [failed],
       },
     });
@@ -84,6 +96,22 @@ test("fixture experiment shows signed changes, all runs and failed attempts", as
   await expect(page.getByText("N/A", { exact: true })).toBeVisible();
   await page.getByText("Individual Lighthouse runs").click();
   await expect(page.getByText("6 / Modified")).toBeVisible();
+  await page.route("**/api/github/draft", (route) => {
+    expect(route.request().postDataJSON()).toEqual({
+      findingId,
+      digest: "a".repeat(64),
+      approveBranchAndDraft: true,
+    });
+    return route.fulfill({
+      json: { url: "https://github.com/fixture/site/pull/1" },
+    });
+  });
+  await page
+    .getByRole("button", { name: "Approve branch push and draft PR" })
+    .click();
+  await expect(
+    page.getByRole("link", { name: "View pull request on GitHub" }),
+  ).toBeVisible();
   await page.getByLabel("Experiment history").selectOption(failedId);
   await expect(page.getByText(/Run interrupted/)).toBeVisible();
   expect(errors).toEqual([]);

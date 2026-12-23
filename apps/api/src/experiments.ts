@@ -65,6 +65,14 @@ export async function startExperiment(
           !(await tx.codePatch.count({
             where: {
               ...owner,
+              NOT: {
+                pullRequest: {
+                  is: {
+                    status: "PENDING",
+                    updatedAt: { gt: new Date(Date.now() - 300000) },
+                  },
+                },
+              },
               id: patch.id,
               revision: patch.revision,
               status: "SUCCEEDED",

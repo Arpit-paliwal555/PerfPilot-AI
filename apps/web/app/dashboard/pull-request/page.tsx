@@ -11,12 +11,13 @@ export default function Page() {
       <Panel title="Pull request details">
         <Empty
           icon={GitPullRequest}
-          title="No draft pull request"
+          title="Select a tested patch"
           href="/dashboard/tests"
           label="View test results"
         >
-          A verified improvement and your explicit approval are required before
-          a draft can be opened.
+          Open the selected patch and its test results to review the draft and
+          publish it. A verified improvement and your explicit approval are
+          required before a draft can be opened.
         </Empty>
       </Panel>
     </>

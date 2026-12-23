@@ -111,3 +111,9 @@ Local lint, strict type checking, 51 unit tests, production build, ten Chrome te
 ## Phase 8 - matched performance validation
 
 Applied the experiment migration and added queued comparisons, encrypted reports, attempt history and a [recorded sample](../evidence/verified-improvements.md). Lint, type checking, 56 unit tests, production builds, 12 browser tests and the live service probe with database fixtures passed. The controlled React edit passed 12 checks and produced six matched measurements with an inconclusive verdict. A live model-generated GitHub patch remains unverified.
+
+
+## Phase 9 draft publication
+
+The review screen binds explicit approval to the patch, destination, experiment and PR content. The API checks access and evidence, persists approval and commit metadata, and refuses conflicting branches. Local migration, lint, production build and live service fixtures passed. A concurrent unit run failed once, followed by 60 passing tests. A concurrent Playwright run lost the Next server. See [GitHub test scope](../testing/github-integration-tests.md). App-authenticated end-to-end acceptance is pending a verified optimization and write grant.
+Type checking passed. All 12 Chrome tests passed in 42.2 seconds with one worker, including the approval and link flow.

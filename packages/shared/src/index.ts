@@ -145,7 +145,19 @@ export type RegressionCheck = {
   ms: number;
   detail: string;
 };
+export type DraftPreview = {
+  before: string;
+  after: string;
+  repository: string;
+  base: string;
+  title: string;
+  body: string;
+  experimentId: string;
+  digest: string;
+};
 export type RegressionView = {
+  draft?: { url?: string; preview?: DraftPreview; blocked?: string };
+
   applied?: boolean;
   experiments?: ExperimentView[];
   patchId: string;

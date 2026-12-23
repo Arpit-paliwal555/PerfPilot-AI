@@ -26,7 +26,7 @@ Each stage requires passing static checks, regression tests and reproducible evi
    **7B. Isolated verification - controlled suite passed.** [Require all twelve results](docs/architecture/test-execution.md) for the applied revision. Verify a valid edit, a failed production build and broken keyboard behavior using [controlled fixtures](docs/testing/regression-tests.md). Block skipped tests, uncovered files, unsupported tools, timeouts and infrastructure errors. Performance comparison remains separate.
 
 8. **Performance validation - measured on a controlled patch.** [Compare three matched pairs](docs/architecture/performance-validation.md) across six metrics, retain encrypted reports and show variability, failed attempts and practical budgets. [Sample evidence](docs/evidence/verified-improvements.md) was inconclusive. Live GitHub-to-worker validation on a model-generated patch remains open.
-9. **Draft PR.** Require explicit approval, fresh authorization and unchanged base commit. Push a dedicated branch, open one draft PR with measurements, limitations and tests, and handle retries without duplicates.
+9. **Draft PR.** Require explicit approval, fresh authorization and unchanged base commit. Push a dedicated branch, open one draft PR with measurements, limitations and tests, and handle retries without duplicates. Implemented with [integration evidence](docs/testing/github-integration-tests.md). Live acceptance remains open for an App-authorized verified optimization.
 10. **Demo and release.** Exercise the full flow on an authorized sample, including failure and revocation paths. Verify retention cleanup, rate limits, cost caps and replayable CI evidence. Publish setup, demo instructions and known limitations.
 
 ## Phase 2B permission plan
@@ -35,7 +35,7 @@ Each stage requires passing static checks, regression tests and reproducible evi
 | --- | --- | --- |
 | [List accessible repositories](https://docs.github.com/en/rest/apps/installations#list-repositories-accessible-to-the-user-access-token) | Metadata read, included for GitHub Apps | Phase 2B |
 | [Read manifests and source](https://docs.github.com/en/rest/repos/contents#get-repository-content) | Contents read | Phase 2B |
-| [Create an optimization branch](https://docs.github.com/en/rest/git/refs#create-a-reference) and push ordinary file changes | Contents write | Future approved branch step |
-| [Open a draft PR](https://docs.github.com/en/rest/pulls/pulls#create-a-pull-request) from an existing branch | Pull requests write | Future approved PR step |
+| [Create an optimization branch](https://docs.github.com/en/rest/git/refs#create-a-reference) and push ordinary file changes | Contents write | Opt-in Phase 9 only |
+| [Open a draft PR](https://docs.github.com/en/rest/pulls/pulls#create-a-pull-request) from an existing branch | Pull requests write | Opt-in Phase 9 only |
 
 Use the signed-in user's installation repositories and confirm installation access independently. Check stable repository and owner IDs, effective user permissions and the selected commit on the server. Scope installation tokens to the chosen repository and required permissions. Verify OAuth state, authenticate webhook payloads, deduplicate delivery IDs and invalidate stale grants. Do not request organization administration, member lists, workflows, secrets or Actions access. Keep workflow file changes out of scope. Reauthorize before expanding permissions. No automatic merges.
