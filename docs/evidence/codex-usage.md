@@ -29,3 +29,7 @@ Codex implemented the API, migration, worker, Docker runner, dashboard and tests
 ## 2026-12-23 Phase 4 review
 
 Codex reviewed AGENTS.md, PLANS.md, API authorization, worker lifecycle, target filtering, report parsing and retained sample evidence. Added regression coverage for rejected document responses, metric errors, stale queue jobs, withdrawn target approval and logout during discovery. Ran npm test and npm run lint, typecheck, build, test:browser, test:services and test:audit. All passed. The signed API fixture verified HTTP 204 for valid access and 403 for each authorization loss. Sample reports remain ignored by Git.
+
+## 2026-12-23 Phase 5
+
+Codex inspected GitHub access, Prisma and encrypted audit data, implemented the investigation path and tests, and restored local Docker services after restart. Ran generation, migrations, lint, typecheck, npm test, production builds, test:browser, test:services and test:audit. Installed versions of @openai/agents 0.25.0 and openai 7.82.1 match the lockfile. Both npm audit scans reported zero vulnerabilities. The SDK tests used constructed responses. No real repository source was sent to OpenAI.

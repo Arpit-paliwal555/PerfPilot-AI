@@ -6,8 +6,8 @@ async function forward(req: NextRequest, context: Context) {
   const { action } = await context.params;
   const allowed =
     req.method === "GET"
-      ? ["session", "start", "repositories", "audits"]
-      : ["logout", "repositories", "disconnect", "audits"];
+      ? ["session", "start", "repositories", "audits", "analysis"]
+      : ["logout", "repositories", "disconnect", "audits", "analysis"];
   if (!allowed.includes(action)) return new Response(null, { status: 404 });
   const headers = new Headers();
   const session = req.cookies.get("pp_session")?.value;
@@ -21,7 +21,8 @@ async function forward(req: NextRequest, context: Context) {
     if (
       action === "repositories" ||
       action === "disconnect" ||
-      action === "audits"
+      action === "audits" ||
+      action === "analysis"
     ) {
       if (
         !req.headers.get("content-type")?.startsWith("application/json") ||
@@ -38,6 +39,11 @@ async function forward(req: NextRequest, context: Context) {
   });
   try {
     const url = new URL("/api/github/" + action, apiOrigin());
+    if (action === "analysis" && req.method === "GET")
+      url.searchParams.set(
+        "findingId",
+        req.nextUrl.searchParams.get("findingId") ?? "",
+      );
     if (action === "audits" && req.method === "GET")
       url.searchParams.set(
         "repositoryId",
@@ -49,7 +55,7 @@ async function forward(req: NextRequest, context: Context) {
       body,
       cache: "no-store",
       redirect: "manual",
-      signal: AbortSignal.timeout(28000),
+      signal: AbortSignal.timeout(action === "analysis" ? 180000 : 28000),
     });
     for (const cookie of res.headers.getSetCookie())
       out.append("set-cookie", cookie);

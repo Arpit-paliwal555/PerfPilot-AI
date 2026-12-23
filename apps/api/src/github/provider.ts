@@ -162,7 +162,7 @@ export function githubProvider(
       };
     },
     discover,
-    async inspect(session, repo) {
+    async inspect(session, repo, investigation) {
       const [account, name] = repo.name.split("/");
       const path = { owner: account, repo: name };
       const details = repository
@@ -202,20 +202,25 @@ export function githubProvider(
           },
         ),
       );
-      const commit = z
-        .object({ object: z.object({ sha, type: z.literal("commit") }) })
-        .parse(
-          await request(
-            grant.token,
-            "GET /repos/{owner}/{repo}/git/ref/heads/{branch}",
-            { ...path, branch: details.default_branch },
-          ),
-        ).object.sha;
-      const project = await readProject(commit, (route, params) =>
-        request(grant.token, "GET /repos/{owner}/{repo}/git/" + route, {
-          ...path,
-          ...params,
-        }),
+      const commit = investigation
+        ? sha.parse(investigation.commit)
+        : z
+            .object({ object: z.object({ sha, type: z.literal("commit") }) })
+            .parse(
+              await request(
+                grant.token,
+                "GET /repos/{owner}/{repo}/git/ref/heads/{branch}",
+                { ...path, branch: details.default_branch },
+              ),
+            ).object.sha;
+      const project = await readProject(
+        commit,
+        (route, params) =>
+          request(grant.token, "GET /repos/{owner}/{repo}/git/" + route, {
+            ...path,
+            ...params,
+          }),
+        investigation?.visit,
       );
       return {
         ...repo,

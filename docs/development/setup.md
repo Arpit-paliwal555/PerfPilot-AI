@@ -21,3 +21,7 @@ Run npm run lint, npm run typecheck, npm test and npm run build with dev stopped
 ## Lighthouse
 
 Follow the [audit engine setup](../architecture/audit-engine.md) for the Docker image, URL approvals and key. The [bundled sample](../testing/audit-tests.md) can be verified without real GitHub credentials.
+
+## Optional investigations
+
+Apply migrations and configure OPENAI_API_KEY on the API server. Keep GitHub and audit configuration active. See [setup and consent](../ai/root-cause-agent.md) and [local tests](../testing/ai-evaluations.md).

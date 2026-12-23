@@ -13,6 +13,7 @@ import {
 } from "./github/domain";
 import type { Store } from "./github/store";
 import type { Request } from "express";
+import { analyze } from "./ai/service";
 
 export type AuditServices = { db: PrismaClient; queue: Queue };
 export function auditRoutes(
@@ -32,6 +33,57 @@ export function auditRoutes(
     if (!repo || session.expires <= Date.now()) throw new AccessError(403);
     return repo;
   }
+  const findingKey = z.string().cuid();
+  router.get("/analysis", async (req, res) => {
+    const session = await requireSession(req);
+    const finding = await db.auditFinding.findFirst({
+      where: {
+        id: findingKey.parse(req.query.findingId),
+        audit: { userId: session.user.id, status: "SUCCEEDED" },
+      },
+      select: {
+        rule: true,
+        audit: { select: { repositoryId: true, commit: true } },
+        analyses: {
+          where: { status: "SUCCEEDED", report: { not: Prisma.DbNull } },
+          select: { report: true },
+          take: 1,
+        },
+      },
+    });
+    if (
+      !finding?.audit.repositoryId ||
+      (await selected(session, finding.audit.repositoryId)).commit !==
+        finding.audit.commit
+    )
+      throw new AccessError(403);
+    await requireSession(req);
+    res.json({
+      rule: finding.rule,
+      configured: !!process.env.OPENAI_API_KEY,
+      report: finding.analyses[0]?.report ?? null,
+    });
+  });
+  router.post("/analysis", json, async (req, res) => {
+    const session = await requireSession(req);
+    const { findingId } = z
+      .strictObject({ findingId: findingKey, consent: z.literal(true) })
+      .parse(req.body);
+    if (!process.env.OPENAI_API_KEY) throw new AccessError(503);
+    const report = await analyze({
+      db,
+      provider,
+      session,
+      findingId,
+      access: async (id) => {
+        const repo = await selected(session, id);
+        if ((await requireSession(req)).user.id !== session.user.id)
+          throw new AccessError(403);
+        return repo;
+      },
+    });
+    res.json({ report });
+  });
   async function expire(userId: string) {
     await db.audit.updateMany({
       where: {
@@ -177,7 +229,9 @@ export function auditRoutes(
         score: true,
         metrics: true,
         failure: true,
-        findings: { select: { rule: true, severity: true, summary: true } },
+        findings: {
+          select: { id: true, rule: true, severity: true, summary: true },
+        },
       },
     });
     await requireSession(req);

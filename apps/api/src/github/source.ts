@@ -15,6 +15,7 @@ const regular = (e: Entry) =>
 export async function readProject(
   commit: string,
   get: (route: string, params: Record<string, string>) => Promise<unknown>,
+  visit?: (path: string, source: string) => void,
 ) {
   const revision = z
     .object({ sha, tree: z.object({ sha }) })
@@ -74,7 +75,8 @@ export async function readProject(
         !regular(file)
       )
         continue;
-      await read(file);
+      const source = await read(file);
+      visit?.(dir.prefix + file.path, source);
       sourcePaths.push(dir.prefix + file.path);
     }
   }

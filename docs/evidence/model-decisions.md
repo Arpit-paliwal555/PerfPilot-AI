@@ -27,3 +27,7 @@ No AI model was called or selected. Lighthouse 13.9.1 measured the bundled timer
 ## 2026-12-23 Phase 4 review
 
 No AI model ran or changed. Lighthouse 13.9.1 returned a score of 98 for the bundled timer, FCP and LCP of 810.563 ms, Speed Index of 837.242 ms, TBT of 175 ms and CLS of 0. The encrypted report occupied 33,388 bytes. The parser extracted zero supported failures. These observations provide no field INP or evidence of performance improvement.
+
+## 2026-12-23 Phase 5
+
+Configured gpt-5-mini for a bounded single-turn task. The policy test selects low effort with no candidate lines. Three local SDK requests used high effort and JSON schema for image, script and stylesheet cases. The transport supplied test responses. The database fixture verified stored settings, a failed attempt and reuse after success. Invalid citations and certainty were injected for negative tests. No live model mistakes, billable usage, cost or quality comparison were observed.

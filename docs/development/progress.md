@@ -69,3 +69,7 @@ Applied 202612230001_lighthouse. Added approved URL submission, session and owne
 ## 2026-12-23 Phase 4 review of 68cf360
 
 The parser requires a successful matching main document and numeric, error-free lab audits. The API rechecks target approval and validates the session again after discovery. Lint, typecheck, build, 29 automated tests, six Chrome tests, local service probes and the real Lighthouse sample passed. Live GitHub App access and an authorized public HTTPS deployment were unavailable. The sample uses no external relay, so it cannot validate production egress or deployment identity.
+
+## 2026-12-23 Phase 5 investigations
+
+Applied 202612230002_investigation. Added consent-gated analysis, a pinned GitHub source reader, encrypted Lighthouse evidence extraction, structured output validation and an investigation report. Local lint, typecheck, build, 34 automated tests, seven browser cases, database and worker checks and the real Lighthouse timer passed. The timer scored 97 and had no supported findings. The three constructed investigations used an intercepted SDK transport. GitHub App credentials and OPENAI_API_KEY were unavailable. Live diagnosis quality is unverified.

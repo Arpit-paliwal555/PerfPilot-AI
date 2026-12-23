@@ -168,6 +168,7 @@ model AuditFinding {
 }
 
 model AIAnalysis {
+  report        Json?
   id            String         @id @default(cuid())
   status        RunStatus      @default(PENDING)
   createdAt     DateTime       @default(now())
@@ -258,6 +259,10 @@ model PullRequest {
 }
 
 model AgentExecution {
+  model         String?
+  effort        String?
+  rationale     String?
+  findingKey    String?
   id         String          @id @default(cuid())
   status     RunStatus       @default(PENDING)
   createdAt  DateTime        @default(now())

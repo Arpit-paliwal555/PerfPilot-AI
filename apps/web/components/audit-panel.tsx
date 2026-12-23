@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import type { AuditView } from "@perfpilot/shared";
+import { supportedFindings } from "@perfpilot/shared";
 import { Button } from "./ui/button";
 import { Performance } from "./performance";
 import { useAccount } from "./account";
@@ -182,6 +183,17 @@ function Runs({ id }: { id: string }) {
                   {f.severity} · {f.rule}
                 </p>
                 <p>{f.summary}</p>
+                {supportedFindings.includes(f.rule) && (
+                  <Link
+                    className="accent underline"
+                    href={
+                      "/dashboard/analysis?findingId=" +
+                      encodeURIComponent(f.id)
+                    }
+                  >
+                    Investigate finding
+                  </Link>
+                )}
               </article>
             ))
           ) : (

@@ -4,6 +4,9 @@ import assert from "node:assert/strict";
 import { PrismaClient } from "@prisma/client";
 import { githubStore } from "../src/github/store";
 import { databaseUrl } from "@perfpilot/config";
+import { analyze } from "../src/ai/service";
+import { sealReport } from "../../worker/src/report";
+import type { Provider } from "../src/github/domain";
 
 async function verify() {
   const db = new PrismaClient({ datasourceUrl: databaseUrl() });
@@ -92,6 +95,109 @@ async function verify() {
       },
     });
     assert.equal(audit.status, "PENDING");
+    process.env.AUDIT_KEY = randomBytes(32).toString("hex");
+    const rule = "image-delivery-insight";
+    const lab = {
+      audits: {
+        [rule]: {
+          id: rule,
+          score: 0,
+          details: { items: [{ url: "https://fixture.test/banner.jpg" }] },
+        },
+        "largest-contentful-paint": {
+          id: "largest-contentful-paint",
+          numericValue: 3000,
+        },
+      },
+    };
+    await db.audit.update({
+      where: { id: key },
+      data: { status: "SUCCEEDED", sealedReport: sealReport(key, lab) },
+    });
+    const finding = await db.auditFinding.create({
+      data: {
+        auditId: key,
+        status: "SUCCEEDED",
+        severity: "HIGH",
+        rule,
+        summary: "fixture",
+      },
+    });
+    const provider: Provider = {
+      async discover() {
+        return [item];
+      },
+      async login() {
+        return session;
+      },
+      async inspect(_session, _repo, request) {
+        assert.equal(request?.commit, item.commit);
+        request?.visit("src/main.tsx", '<img src="/banner.jpg" />');
+        return item;
+      },
+    };
+    const params = {
+      db,
+      findingId: finding.id,
+      provider,
+      session,
+      access: async () => item,
+    };
+    const never = async () => {
+      throw new Error("Unexpected model call");
+    };
+    await assert.rejects(
+      analyze(
+        {
+          ...params,
+          session: {
+            ...session,
+            user: { id: key + "other", login: "fixture" },
+          },
+        },
+        never,
+      ),
+      { status: 403 },
+    );
+    await assert.rejects(
+      analyze(params, async () => {
+        throw new Error("Timeout");
+      }),
+      { status: 503 },
+    );
+    const result = await analyze(params, async () => ({
+      requestId: undefined,
+      inputTokens: undefined,
+      outputTokens: undefined,
+      output: {
+        references: ["S0"],
+        confidence: "medium",
+        priority: "high",
+        hypothesis: "The banner may be oversized.",
+        fix: "Serve responsive images.",
+        benefit: "Reduce transfer time.",
+        risks: "Compression may reduce quality.",
+        validation: "Repeat the audit at mobile width.",
+      },
+    }));
+    assert.deepEqual(await analyze(params, never), result);
+    const executions = await db.agentExecution.findMany({
+      where: { findingKey: finding.id },
+      include: { usage: true },
+    });
+    assert.equal(executions.length, 2);
+    assert.deepEqual(executions.map((row) => row.status).sort(), [
+      "FAILED",
+      "SUCCEEDED",
+    ]);
+    assert.ok(
+      executions.every(
+        (row) =>
+          row.effort === "high" &&
+          row.rationale &&
+          row.model === row.usage[0]?.model,
+      ),
+    );
     await assert.rejects(
       db.audit.update({ where: { id: key }, data: { score: 101 } }),
     );

@@ -311,6 +311,12 @@ test("Octokit fixture checks user identity, suspension, scoped token and immutab
     permissions: { contents: "read" },
   });
   assert.equal(ref, sha);
+  const excerpts: string[] = [];
+  await provider.inspect(authenticated, repo, {
+    commit: sha,
+    visit: (path, content) => excerpts.push(path + "=" + content),
+  });
+  assert.deepEqual(excerpts, ["App.tsx=" + source]);
   await assert.rejects(
     provider.discover({ ...session, user: { ...user, id: "99" } }),
     { status: 403 },

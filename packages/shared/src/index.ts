@@ -20,8 +20,30 @@ export type AuditView = {
   score: number | null;
   metrics: LabMetrics | null;
   failure: string | null;
-  findings: { rule: string; severity: string; summary: string }[];
+  findings: { id: string; rule: string; severity: string; summary: string }[];
 };
+export type Investigation = {
+  findingId: string;
+  rule: string;
+  metric: string;
+  observed: string;
+  commit: string;
+  references: { path: string; start: number; end: number }[];
+  hypothesis: string;
+  confidence: "low" | "medium";
+  priority: "high" | "medium" | "low";
+  benefit: string;
+  fix: string;
+  risks: string;
+  validation: string;
+  uncertainty: string;
+};
+export const supportedFindings = [
+  "image-delivery-insight",
+  "unused-javascript",
+  "bootup-time",
+  "render-blocking-insight",
+];
 export type GitHubIdentity = { id: string; login: string };
 export type GitHubRepository = {
   id: string;

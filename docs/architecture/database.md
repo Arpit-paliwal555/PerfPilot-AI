@@ -13,3 +13,7 @@ See the [schema](../../apps/api/prisma/schema.prisma) for relation-specific dele
 ## Phase 4
 
 The Lighthouse migration adds optional target, sessionHash, metrics, failure and sealedReport fields on Audit. A partial unique index allows one pending or running URL audit per user. The report is a private encrypted blob. Historical records may outlive selection removal. Restrict access to the database and backups.
+
+## Phase 5
+
+The investigation migration adds AIAnalysis.report and AgentExecution model, effort, rationale and findingKey. Partial unique indexes enforce one running execution and one successful structured report per finding. ModelUsageLog stores available usage linked by execution ID. No source excerpts are stored by the investigation service.

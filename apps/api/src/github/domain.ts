@@ -12,6 +12,10 @@ export interface Provider {
   inspect(
     session: Session,
     repo: GitHubRepository,
+    investigation?: {
+      commit: string;
+      visit: (path: string, source: string) => void;
+    },
   ): Promise<SelectedRepository>;
 }
 export class AccessError extends Error {
