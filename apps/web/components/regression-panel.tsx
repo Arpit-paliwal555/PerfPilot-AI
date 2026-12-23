@@ -1,4 +1,5 @@
 "use client";
+import { ComparisonPanel } from "./comparison-panel";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import type { RegressionView } from "@perfpilot/shared";
@@ -44,7 +45,12 @@ export function RegressionPanel({ findingId }: { findingId: string }) {
         const view: RegressionView = await res.json();
         if (controller.signal.aborted) return;
         setData(view);
-        if (["PENDING", "RUNNING"].includes(view.status))
+        if (
+          ["PENDING", "RUNNING"].includes(view.status) ||
+          view.experiments?.some((e) =>
+            ["RUNNING", "PENDING"].includes(e.status),
+          )
+        )
           timer = setTimeout(load, 8000);
       } catch {
         if (!controller.signal.aborted) {
@@ -61,7 +67,7 @@ export function RegressionPanel({ findingId }: { findingId: string }) {
       clearTimeout(timer);
     };
   }, [findingId, refresh]);
-  async function start() {
+  async function start(compare = false) {
     if (!data) return;
     setBusy(true);
     setError("");
@@ -71,6 +77,9 @@ export function RegressionPanel({ findingId }: { findingId: string }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           findingId,
+          previousExperiment: compare
+            ? (data.experiments?.[0]?.id ?? null)
+            : undefined,
           patchId: data.patchId,
           revision: data.revision,
         }),
@@ -81,10 +90,10 @@ export function RegressionPanel({ findingId }: { findingId: string }) {
         return;
       }
       if (!res.ok) throw Error();
-      setData(await res.json());
+      if (!compare) setData(await res.json());
       setRefresh((n) => n + 1);
     } catch {
-      setData(undefined);
+      setRefresh((n) => n + 1);
       setError(
         "Could not start checks. Reload and confirm the patch is still applied.",
       );
@@ -109,11 +118,14 @@ export function RegressionPanel({ findingId }: { findingId: string }) {
           <p className="muted text-sm">
             Revision {data.revision} / {data.commit.slice(0, 10)}
           </p>
+          <ComparisonPanel data={data} busy={busy} start={() => start(true)} />
           <p role="status" className="font-semibold">
             {data.eligible
               ? "All checks passed. Ready for performance verification."
               : data.status === "idle"
-                ? "No results for this revision"
+                ? data.applied === false
+                  ? "Patch rolled back. Reapply to test a new revision."
+                  : "No results for this revision"
                 : data.status === "PENDING"
                   ? "Queued"
                   : data.status === "RUNNING"
@@ -167,17 +179,19 @@ export function RegressionPanel({ findingId }: { findingId: string }) {
               ))}
             </div>
           )}
-          {["idle", "FAILED"].includes(data.status) && (
-            <>
-              <p>
-                Verify integrity, TypeScript, ESLint, tests, builds and keyboard
-                interactions in isolation. All twelve checks must pass.
-              </p>
-              <Button disabled={busy} onClick={start}>
-                {busy ? "Starting..." : "Run regression checks"}
-              </Button>
-            </>
-          )}
+          {data.applied !== false &&
+            ["idle", "FAILED"].includes(data.status) && (
+              <>
+                <p>
+                  Verify integrity, TypeScript, ESLint, tests, builds and
+                  keyboard interactions in isolation. All twelve checks must
+                  pass.
+                </p>
+                <Button disabled={busy} onClick={() => start()}>
+                  {busy ? "Starting..." : "Run regression checks"}
+                </Button>
+              </>
+            )}
         </>
       )}
     </div>

@@ -229,7 +229,23 @@ model TestRun {
   @@index([status, createdAt])
 }
 
+model ExperimentArtifact {
+  id String @id @default(cuid())
+  verificationId String
+  verification VerificationRun @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+  ordinal Int
+  variant String
+  sealedReport Bytes
+  createdAt DateTime @default(now())
+  @@unique([verificationId, ordinal])
+}
+
 model VerificationRun {
+  revision Int?
+  sessionHash String?
+  summary Json?
+  artifacts ExperimentArtifact[]
+  @@index([patchId, revision, createdAt])
   id             String    @id @default(cuid())
   status         RunStatus @default(PENDING)
   createdAt      DateTime  @default(now())

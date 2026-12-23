@@ -71,3 +71,7 @@ Final controlled runs stored encrypted evidence locally under .audit-evidence us
 - 31187b62-893e-4860-b514-cf2606766d46 built successfully but the candidate disclosure did not open. Playwright timed out and advancement was denied.
 
 No input was sent to OpenAI or published to a connected repository. These are controlled runner tests, separate from live GitHub patch acceptance.
+
+## Phase 8
+
+Codex implemented experiment admission, isolated build reuse, comparison rules, encrypted persistence and the dashboard. The first sample exposed a missing favicon. Added an inline icon to both variants and repeated all six measurements. Retained both attempts locally and published only a sanitized [sample summary](verified-improvements.md). Browser checks covered failed history and the read-only sample. Database fixtures exercised interruption and retry handling.

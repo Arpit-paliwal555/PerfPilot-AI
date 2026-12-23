@@ -1,6 +1,7 @@
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
+import { experiment } from "../src/experiment";
 import { regression, eligible } from "../src/regression";
 import { sealReport } from "../src/report";
 import { options, apply, decide } from "../../api/src/ai/patch";
@@ -63,6 +64,39 @@ async function run() {
   );
   const candidate = apply({ path, source }, edit, ctx.edits);
   await mkdir(".audit-evidence", { recursive: true });
+  if (process.argv.includes("--experiment")) {
+    const id = randomUUID();
+    const result = await experiment(
+      {
+        snapshot: { framework: "React", files },
+        path,
+        base: edit.base,
+        digest: createHash("sha256").update(candidate.source).digest("hex"),
+        line: edit.line,
+        replacement: Buffer.from(candidate.source).toString("base64"),
+      },
+      async () => {},
+      async (ordinal, variant, raw) => {
+        const key = id + "-" + ordinal + "-" + variant;
+        await writeFile(
+          ".audit-evidence/" + key + ".bin",
+          sealReport(key, raw),
+        );
+      },
+    );
+    await writeFile(".audit-evidence/" + id + ".bin", sealReport(id, result));
+    const { checks, ...summary } = result.summary;
+    console.log(
+      JSON.stringify({
+        id,
+        checks: checks.map((c) => [c.check, c.status]),
+        ...summary,
+      }),
+    );
+    assert.ok(eligible(checks));
+    assert.equal(summary.samples.length, 6);
+    return;
+  }
   for (const broken of ["positive", "failed build", "broken interaction"]) {
     const text = candidate.source;
     const snapshot = { ...files };

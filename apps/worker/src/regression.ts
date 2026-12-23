@@ -181,7 +181,11 @@ function blocked(status: State, reason: string, elapsed: number) {
     }),
   );
 }
-export async function regression(pair: Pair, authorize: () => Promise<void>) {
+export async function regression(
+  pair: Pair,
+  authorize: () => Promise<void>,
+  capture?: (variant: RegressionCheck["variant"], assets: Buffer) => void,
+) {
   const start = Date.now();
   const { snapshot, path, replacement } = pairSchema.parse(pair);
   const checks: RegressionCheck[] = [];
@@ -379,6 +383,7 @@ export async function regression(pair: Pair, authorize: () => Promise<void>) {
             } else if (check === "build") {
               if (result.assets?.["/index.html"]) {
                 assets = result.assets;
+                capture?.(variant, Buffer.from(JSON.stringify(assets)));
                 finish(
                   row,
                   "passed",

@@ -1,3 +1,4 @@
+import { processExperiment } from "./experiment-job";
 import { processTests } from "./test-job";
 import { Worker } from "bullmq";
 import { PrismaClient } from "@prisma/client";
@@ -8,7 +9,11 @@ const db = new PrismaClient();
 const audits = new Worker(
   auditQueue,
   (job) =>
-    job.name === "regression" ? processTests(db, job) : processAudit(db, job),
+    job.name === "experiment"
+      ? processExperiment(db, job)
+      : job.name === "regression"
+        ? processTests(db, job)
+        : processAudit(db, job),
   {
     connection: settings().connection,
     concurrency: 1,

@@ -1,3 +1,7 @@
+import { startExperiment, history } from "../src/experiments";
+import { processExperiment } from "../../worker/src/experiment-job";
+import { openReport } from "../src/ai/evidence";
+import { requiredChecks } from "@perfpilot/shared";
 import { randomUUID, randomBytes } from "node:crypto";
 import { sessionDigest } from "../src/github/credentials";
 import assert from "node:assert/strict";
@@ -392,6 +396,99 @@ async function verify() {
         !record.reportRef.includes("private fixture log"),
     );
     await assert.rejects(review(ctx, command), { status: 422 });
+
+    await assert.rejects(startExperiment(db, applied, queue, key, sid, null), {
+      status: 422,
+    });
+    const green = (["baseline", "candidate"] as const).flatMap((variant) =>
+      requiredChecks.map((check) => ({
+        variant,
+        check,
+        status: "passed" as const,
+        command: "fixture",
+        ms: 1,
+        exit: 0,
+        detail: "fixture",
+        log: "fixture",
+      })),
+    );
+    await db.testRun.update({
+      where: { id },
+      data: {
+        status: "SUCCEEDED",
+        exitCode: 0,
+        reportRef:
+          "sealed:" +
+          sealReport("regression:" + id, { checks: green }).toString("base64"),
+      },
+    });
+    const experiments: string[] = [];
+    const experimentQueue = {
+      add: async (name: string, body: { id: string }) => {
+        assert.equal(name, "experiment");
+        experiments.push(body.id);
+      },
+    } as unknown as Queue;
+    await startExperiment(db, applied, experimentQueue, key, sid, null);
+    await startExperiment(db, applied, experimentQueue, key, sid, null);
+    assert.equal(experiments.length, 1);
+    const first = experiments[0]!;
+    const job = { id: first, data: { id: first } };
+    const auth = async (runId: string, snapshot: boolean) => {
+      const result = await regressionInput(
+        db,
+        sourceProvider,
+        store,
+        tokenKey,
+        ctx.access,
+        { id: runId, snapshot, experiment: true },
+        proof("experiment:" + snapshot + ":" + runId),
+      );
+      return result
+        ? Response.json(result)
+        : new Response(null, { status: 204 });
+    };
+    await assert.rejects(
+      processExperiment(db, job, auth, async (_pair, verify, save) => {
+        await verify();
+        await save(1, "baseline", { test: "private fixture" });
+        throw new Error("interrupted fixture");
+      }),
+      /interrupted/,
+    );
+    const [interrupted] = await history(db, applied);
+    assert.equal(interrupted?.status, "FAILED");
+    assert.equal(interrupted?.completed, 1);
+    const artifact = await db.experimentArtifact.findFirstOrThrow({
+      where: { verificationId: first },
+    });
+    assert.deepEqual(
+      openReport("experiment:" + first + ":1:baseline", artifact.sealedReport),
+      { test: "private fixture" },
+    );
+    assert.equal(
+      (await db.verificationRun.findUniqueOrThrow({ where: { id: first } }))
+        .sessionHash,
+      null,
+    );
+    await startExperiment(db, applied, experimentQueue, key, sid, first);
+    const second = experiments[1]!;
+    await processExperiment(
+      db,
+      { id: second, data: { id: second } },
+      auth,
+      async () => ({
+        summary: {
+          conclusion: "Verification failed",
+          checks: [],
+          reason: "Fixture failed",
+          comparison: [],
+          samples: [],
+        },
+        logs: {},
+      }),
+    );
+    assert.equal((await history(db, applied)).length, 2);
     const restored = await review(ctx, {
       ...command,
       revision: 2,

@@ -1,4 +1,5 @@
 import { testsFor, regressionInput } from "./regression";
+import { history, startExperiment } from "./experiments";
 import { Router } from "express";
 import express from "express";
 import { timingSafeEqual } from "node:crypto";
@@ -78,13 +79,30 @@ export function auditRoutes(
       findingKey.parse(req.query.findingId),
     );
     const patch = await review(context);
-    if (!patch?.applied) throw new AccessError(422);
-    res.json(await testsFor(db, patch));
+    if (!patch) throw new AccessError(422);
+    const gate = patch.applied
+      ? await testsFor(db, patch)
+      : {
+          patchId: patch.id,
+          revision: patch.revision,
+          commit: patch.commit,
+          runId: null,
+          status: "idle",
+          outcome: null,
+          checks: [],
+          eligible: false,
+        };
+    res.json({
+      ...gate,
+      applied: patch.applied,
+      experiments: await history(db, patch),
+    });
   });
   router.post("/tests", json, async (req, res) => {
     const input = z
       .strictObject({
         findingId: findingKey,
+        previousExperiment: z.string().cuid().nullable().optional(),
         patchId: z.string().cuid(),
         revision: z.number().int().positive(),
       })
@@ -97,15 +115,25 @@ export function auditRoutes(
       patch.revision !== input.revision
     )
       throw new AccessError(422);
-    res
-      .status(202)
-      .json(
-        await testsFor(db, patch, {
-          queue,
-          sessionHash: sessionId(req),
-          userId: context.session.user.id,
-        }),
+    if (input.previousExperiment !== undefined) {
+      await startExperiment(
+        db,
+        patch,
+        queue,
+        context.session.user.id,
+        sessionId(req),
+        input.previousExperiment,
       );
+      res.sendStatus(204);
+      return;
+    }
+    res.status(202).json(
+      await testsFor(db, patch, {
+        queue,
+        sessionHash: sessionId(req),
+        userId: context.session.user.id,
+      }),
+    );
   });
   router.get("/optimization", async (req, res) => {
     const context = await patchContext(

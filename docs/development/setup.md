@@ -37,3 +37,7 @@ After npm ci and npm run audit:image, provision the local Playwright image with 
 ## Phase 7B verification
 
 Use the [current fixture setup](../testing/regression-tests.md) and [sandbox requirements](../security/sandboxing.md). The worker and API must both use regression-v2. Recheck previously applied revisions after upgrading. No database migration is required.
+
+## Performance comparisons
+
+Run `npm run generate` and `npm run migrate` with PostgreSQL available before restarting the API and worker. Use the verification and Lighthouse images described in the [benchmark procedure](../testing/benchmark-methodology.md). Run `npm run test:experiment` on an idle host. The static /dashboard/tests/sample snapshot stays fixed across local reruns.

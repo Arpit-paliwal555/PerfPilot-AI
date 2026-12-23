@@ -28,3 +28,7 @@ Dispatch a fixed Node test command only for an exact supported manifest script. 
 ## Phase 7B verification gate
 
 Use regression-v2 for new runs to prevent older smoke results from satisfying the stricter contract. Integrity checks, compiler file inclusion, lint coverage and a functional interaction are mandatory on both variants. Browser output is restricted to diagnostic categories. Rootless daemon deployment and a dedicated isolated host remain operator responsibilities.
+
+## Reuse verified builds
+
+Measure the same static outputs that passed functional checks to avoid introducing rebuild differences. Use three interleaved pairs and conservative variability checks. Preserve failures and individual evidence for review.

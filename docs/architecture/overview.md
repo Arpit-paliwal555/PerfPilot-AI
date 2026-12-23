@@ -41,3 +41,7 @@ The [patch workflow](patch-workflow.md) connects a successful investigation to c
 ## Phase 7 and 7B
 
 The [regression workflow](regression.md) uses TestRun, the existing queue, signed worker checks and a separate Playwright image. An applied patch revision is eligible for performance verification only after all twelve checks pass. The [controlled exercise](../testing/regression.md) can be run without AI access.
+
+## Performance experiments
+
+The [comparison worker](performance-validation.md) measures the exact static outputs of isolated checks. PostgreSQL retains attempt history and encrypted Lighthouse reports. The dashboard receives summaries only.

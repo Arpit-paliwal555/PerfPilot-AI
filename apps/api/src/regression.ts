@@ -151,19 +151,31 @@ export async function regressionInput(
   body: unknown,
   signature: string,
 ) {
-  const { id, snapshot } = z
-    .strictObject({ id: z.string().cuid(), snapshot: z.boolean() })
+  const { id, snapshot, experiment } = z
+    .strictObject({
+      id: z.string().cuid(),
+      snapshot: z.boolean(),
+      experiment: z.literal(true).optional(),
+    })
     .parse(body);
   if (
     !/^[a-f0-9]{64}$/.test(signature) ||
     !timingSafeEqual(
       Buffer.from(signature),
-      Buffer.from(proof("tests:" + snapshot + ":" + id)),
+      Buffer.from(
+        proof((experiment ? "experiment:" : "tests:") + snapshot + ":" + id),
+      ),
     )
   )
     throw new AccessError(403);
-  const run = await db.testRun.findFirst({
-    where: { id, status: "RUNNING", createdAt: { gte: expiry() } },
+  const query = {
+    where: {
+      id,
+      status: "RUNNING",
+      createdAt: {
+        gte: experiment ? new Date(Date.now() - 2700000) : expiry(),
+      },
+    },
     include: {
       patch: {
         include: {
@@ -175,16 +187,24 @@ export async function regressionInput(
         },
       },
     },
-  });
+  } as const;
+  const run = experiment
+    ? await db.verificationRun.findFirst(query)
+    : await db.testRun.findFirst(query);
+  const digest =
+    run && ("sessionHash" in run ? run.sessionHash : run.reportRef);
   if (
-    !run?.reportRef ||
-    run.suite !== suite(run.patch.revision) ||
+    !run ||
+    !digest ||
+    ("suite" in run
+      ? run.suite !== suite(run.patch.revision)
+      : run.revision !== run.patch.revision) ||
     run.patch.status !== "SUCCEEDED"
   )
     throw new AccessError(403);
   const analysis = run.patch.optimization.analysis;
   const audit = analysis.finding.audit;
-  const session = await store.session(run.reportRef, key);
+  const session = await store.session(digest, key);
   if (
     !session ||
     !audit.repositoryId ||
@@ -239,7 +259,7 @@ export async function regressionInput(
     };
   }
   if (
-    (await store.session(run.reportRef, key))?.user.id !== session.user.id ||
+    (await store.session(digest, key))?.user.id !== session.user.id ||
     !(await db.codePatch.count({
       where: {
         id: run.patchId,

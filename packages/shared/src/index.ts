@@ -146,6 +146,8 @@ export type RegressionCheck = {
   detail: string;
 };
 export type RegressionView = {
+  applied?: boolean;
+  experiments?: ExperimentView[];
   patchId: string;
   revision: number;
   commit: string;
@@ -172,3 +174,61 @@ export function eligible(checks: RegressionCheck[]) {
     )
   );
 }
+
+export const metricNames = [
+  "score",
+  "lcpMs",
+  "fcpMs",
+  "tbtMs",
+  "cls",
+  "speedIndexMs",
+] as const;
+export type MetricName = (typeof metricNames)[number];
+export type Variant = "baseline" | "candidate";
+export type Observation = LabMetrics & {
+  score: number;
+  variant: Variant;
+  ordinal: number;
+};
+export type Conclusion =
+  | "Verified improvement"
+  | "No meaningful change"
+  | "Regression"
+  | "Inconclusive"
+  | "Verification failed";
+export type Comparison = {
+  metric: MetricName;
+  baseline: number;
+  candidate: number;
+  delta: number;
+  percent: number | null;
+  baselineRange: number;
+  candidateRange: number;
+  threshold: number;
+};
+export type ExperimentSummary = {
+  conclusion: Conclusion;
+  reason: string;
+  checks: RegressionCheck[];
+  samples: Observation[];
+  comparison: Comparison[];
+  environment?: {
+    lighthouse: string;
+    chrome: string;
+    formFactor: string;
+    throttling: string;
+    fingerprint: string;
+    platform: string;
+    node: string;
+    cpus: number;
+    memoryMiB: number;
+  };
+};
+export type ExperimentView = {
+  id: string;
+  createdAt: string;
+  revision: number;
+  status: string;
+  summary: ExperimentSummary | null;
+  completed: number;
+};

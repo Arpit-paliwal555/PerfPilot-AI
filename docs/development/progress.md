@@ -107,3 +107,7 @@ Local checks passed for lint, strict type checking, 48 unit tests, production bu
 Added a versioned twelve-check gate, baseline and candidate integrity checks, TypeScript and ESLint file inclusion, stricter TAP validation, build blocking and Playwright keyboard interaction. Expanded the dashboard with check-specific durations, command summaries, safe diagnostic logs and failure states. See [execution](../architecture/test-execution.md), [sandboxing](../security/sandboxing.md) and [regression tests](../testing/regression-tests.md).
 
 Local lint, strict type checking, 51 unit tests, production build, ten Chrome tests, service checks, the Docker regression suite and the Lighthouse integration passed. The bundled Lighthouse sample scored 98 in this run. That is a pipeline check only. Both negative candidates were blocked. The fixture assertions cover the test process inside Docker. Live GitHub patch-to-worker acceptance, Next.js export coverage, rootless daemon deployment and performance comparisons remain unverified.
+
+## Phase 8 - matched performance validation
+
+Applied the experiment migration and added queued comparisons, encrypted reports, attempt history and a [recorded sample](../evidence/verified-improvements.md). Lint, type checking, 56 unit tests, production builds, 12 browser tests and the live service probe with database fixtures passed. The controlled React edit passed 12 checks and produced six matched measurements with an inconclusive verdict. A live model-generated GitHub patch remains unverified.

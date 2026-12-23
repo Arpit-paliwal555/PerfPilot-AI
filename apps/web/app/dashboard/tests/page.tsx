@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { RegressionPanel } from "../../../components/regression-panel";
 import { Heading, Panel, Empty } from "../../../components/panels";
 import { FlaskConical } from "lucide-react";
@@ -14,6 +15,7 @@ export default async function Page({
         title="Test results"
         description="Baseline and candidate checks for the selected patch."
       />
+      <Link className="accent underline" href="/dashboard/tests/sample">View a measured React comparison</Link>
       <Panel title="Test results">
         {findingId ? (
           <RegressionPanel key={findingId} findingId={findingId} />

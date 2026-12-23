@@ -59,3 +59,7 @@ No OpenAI inference was requested. A controlled decision selected the async scri
 ## Phase 7B
 
 No model was called. The controlled fixture used the constrained Phase 6 priority edit and deterministic verification. The successful fixture passed all twelve checks, including project assertions on container isolation. This run provides no evidence about live model accuracy, token consumption or the performance effect of the edit.
+
+## Phase 8
+
+The worker uses deterministic measurement budgets and matched pairs. The sample used a controlled source edit without a model call. The measured spread prevented a directional conclusion.

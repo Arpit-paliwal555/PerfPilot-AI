@@ -6,7 +6,11 @@ import { sealReport } from "./report";
 import { eligible, pairSchema, regression } from "./regression";
 
 class UnsupportedSnapshot extends Error {}
-async function authorize(id: string, snapshot: boolean) {
+export async function authorize(
+  id: string,
+  snapshot: boolean,
+  experiment = false,
+) {
   const res = await fetch(
     "http://127.0.0.1:" + settings().port + "/api/github/regression-check",
     {
@@ -16,9 +20,15 @@ async function authorize(id: string, snapshot: boolean) {
       headers: {
         origin: process.env.WEB_ORIGIN ?? "http://localhost:3000",
         "content-type": "application/json",
-        "x-audit-proof": proof("tests:" + snapshot + ":" + id),
+        "x-audit-proof": proof(
+          (experiment ? "experiment:" : "tests:") + snapshot + ":" + id,
+        ),
       },
-      body: JSON.stringify({ id, snapshot }),
+      body: JSON.stringify({
+        id,
+        snapshot,
+        experiment: experiment || undefined,
+      }),
     },
   );
   if (res.status === 422) throw new UnsupportedSnapshot();
