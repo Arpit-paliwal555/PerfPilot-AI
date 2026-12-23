@@ -47,3 +47,7 @@ Repository measurement uses Lighthouse and deterministic parsing. The worker doe
 ## Phase 6
 
 The optimizer uses gpt-5.4-mini with high effort to assess constrained edit choices and loading order. Deterministic validation controls the only source mutations. The SDK fixture checked the high effort request, disabled storage, masked asset and path, and usage extraction. The PostgreSQL test injected a decision and token counts. Neither test establishes live model quality or spend.
+
+## Phase 6 review
+
+The SDK transport fixture passed with masked input, storage disabled and high effort. The injected PostgreSQL fixture exercised loss of access between inspection and generation. The corrected path cancelled before inference with zero optimizer usage entries. No live model request, cost estimate, reasoning comparison or improvement measurement was made during review.

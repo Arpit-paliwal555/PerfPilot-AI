@@ -39,6 +39,7 @@ function fixture(
   url = "https://example.test/" + name,
   line = 3,
   tag: string = before,
+  item: unknown = { url, wastedBytes: 1024, wastedMs: 50 },
 ) {
   const source = [
     'import Image from "next/image";',
@@ -50,7 +51,7 @@ function fixture(
   const raw = {
     finalUrl: "https://example.test/",
     audits: {
-      [rule]: { id: rule, score: 0, details: { items: [{ url }] } },
+      [rule]: { id: rule, score: 0, details: { items: [item] } },
       [metric]: { id: metric, numericValue: 500 },
     },
   };
@@ -168,4 +169,26 @@ test("optimizer SDK transport fixture uses redacted choices and records tokens",
   const result = await optimize(observed, edits, client);
   assert.equal(decide(result.output, edits).edit.recipe, "priority");
   assert.equal(result.inputTokens, 32);
+});
+
+test("optimizer requires the matching resource itself in a diagnostic row", () => {
+  const url = "https://example.test/widget.js";
+  for (const item of [
+    { url: "https://example.test/other.js", initiator: { url } },
+    { url, wastedBytes: 0 },
+    { url, wastedBytes: -1 },
+    { url },
+  ]) {
+    assert.equal(
+      fixture(cases[1], undefined, undefined, 3, undefined, item).edits.length,
+      0,
+    );
+  }
+  assert.equal(
+    fixture(cases[1], undefined, undefined, 3, undefined, {
+      url,
+      wastedBytes: 1024,
+    }).edits.length,
+    1,
+  );
 });

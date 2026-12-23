@@ -69,14 +69,22 @@ function measured(raw: unknown, rule: string, src: string) {
   const base = URL.parse(report.finalUrl);
   if (!base || !["https:", "http:"].includes(base.protocol)) return false;
   const target = new URL(src, base).href;
-  function has(v: unknown, d = 0): boolean {
-    if (!v || typeof v !== "object" || d > 9) return false;
-    return Object.entries(v).some(([key, value]) =>
-      key === "url" ? value === target : has(value, d + 1),
-    );
-  }
-  return has(
-    z.object({ details: z.unknown() }).parse(report.audits[rule]).details,
+  const diagnostic = z
+    .object({ details: z.object({ items: z.array(z.unknown()) }) })
+    .safeParse(report.audits[rule]);
+  if (!diagnostic.success) return false;
+  const quantity =
+    rule === "render-blocking-insight"
+      ? "wastedMs"
+      : rule === "bootup-time"
+        ? "total"
+        : "wastedBytes";
+  const row = z.object({
+    url: z.literal(target),
+    [quantity]: z.number().positive(),
+  });
+  return diagnostic.data.details.items.some(
+    (item) => row.safeParse(item).success,
   );
 }
 

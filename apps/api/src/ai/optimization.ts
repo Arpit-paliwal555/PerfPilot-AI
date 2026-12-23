@@ -164,17 +164,24 @@ export async function review(
     inspected.framework !== repo.framework
   )
     throw new AccessError(403);
-  const { edits, observed } = options(
-    openReport(audit.id, audit.sealedReport),
-    rule,
-    files,
-    analysis.report,
-    audit.commit,
-    findingId,
-    repo.framework === "Next.js" &&
-      !(audit.target === repositoryTarget && rule === "image-delivery-insight"),
-  );
-  if (!edits.length) reject();
+  // An authenticated patch can still be reversed if eligibility rules change.
+  const rollingBack = command.action === "rollback";
+  const { edits, observed } = rollingBack
+    ? { edits: [], observed: "" }
+    : options(
+        openReport(audit.id, audit.sealedReport),
+        rule,
+        files,
+        analysis.report,
+        audit.commit,
+        findingId,
+        repo.framework === "Next.js" &&
+          !(
+            audit.target === repositoryTarget &&
+            rule === "image-delivery-insight"
+          ),
+      );
+  if (!rollingBack && !edits.length) reject();
   const base = (path: string) => files.find((f) => f.path === path) ?? reject();
   if (command.action !== "generate") {
     if (!saved) reject();
@@ -186,7 +193,7 @@ export async function review(
     } else {
       if (
         !a.working ||
-        apply(a.working, a.edit, edits, true).source !== original.source
+        apply(a.working, a.edit, [a.edit], true).source !== original.source
       )
         reject();
       delete a.working;
@@ -241,10 +248,12 @@ export async function review(
         throw new AccessError(429);
       throw err;
     });
+  let attempted = false;
   let usage: Partial<Omit<Awaited<ReturnType<typeof optimize>>, "output">> = {};
   try {
     await current();
     if (await existing()) throw new AccessError(429);
+    attempted = true;
     const { output, ...tokens } = await generate(observed, edits);
     usage = tokens;
     const decision = decide(output, edits);
@@ -285,16 +294,22 @@ export async function review(
     ]);
     return view(patch.id, 1, artifact);
   } catch (error) {
-    await db.agentExecution.updateMany({
-      where: { id: execution.id, status: "RUNNING" },
-      data: { status: "FAILED", finishedAt: new Date() },
-    });
-    await db.modelUsageLog.create({
+    await db.agentExecution.update({
+      where: { id: execution.id },
       data: {
-        executionId: execution.id,
-        ...usage,
-        model: optimizerConfig.model,
-        status: "FAILED",
+        status: attempted ? "FAILED" : "CANCELLED",
+        finishedAt: new Date(),
+        ...(attempted
+          ? {
+              usage: {
+                create: {
+                  ...usage,
+                  model: optimizerConfig.model,
+                  status: "FAILED" as const,
+                },
+              },
+            }
+          : {}),
       },
     });
     if (error instanceof AccessError) throw error;

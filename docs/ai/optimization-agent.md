@@ -4,7 +4,7 @@ Open a supported Lighthouse finding, run the investigation, then select **Review
 
 ## Eligibility
 
-The API opens the encrypted successful audit, checks a failing diagnostic and its lab metric, and loads the pinned regular source blobs again. The investigation must cite the exact path and line. The literal local asset must resolve to a URL in that rule's details on the audited origin. A basename match alone is insufficient. Neither a matching URL nor an AI explanation proves causality or deployment identity.
+The API opens the encrypted successful audit, checks a failing diagnostic and its lab metric, and loads the pinned regular source blobs again. The investigation must cite the exact path and line. The literal local asset must resolve to a URL in that rule's details on the audited origin. The resource must appear directly in details.items with positive wastedBytes for images or unused JavaScript, total for bootup time, or wastedMs for render blocking. Nested URLs and basename-only matches are insufficient. Neither a matching URL nor an AI explanation proves causality or deployment identity.
 
 | Diagnostic | Eligible edit | Review before use |
 | --- | --- | --- |
@@ -18,4 +18,4 @@ Only narrow single-line JSX forms in the investigation's entry files qualify. Ha
 
 The OpenAI Agents SDK runs one tool-free turn with gpt-5.4-mini, high effort, disabled tracing, store disabled and a bounded timeout. Inputs are the observed metric and enumerated candidate changes with quoted values masked. The model chooses one edit ID or skips and provides an explanation and qualitative expected impact. Runtime checks reject unknown choices, extra fields and invalid claims. The server generates code from the selected recipe. Model text never becomes source.
 
-AgentExecution stores the finding key, audit, model, rationale, effort, timing and status. ModelUsageLog stores available request and token counts. Counts can be absent on failure. No improvement is verified at this stage. See [patch workflow](../architecture/patch-workflow.md).
+AgentExecution stores the finding key, audit, model, rationale, effort, timing and status. ModelUsageLog stores available request and token counts. Cancellation before the model call creates no usage entry. Counts can be absent on failure. No improvement is verified at this stage. See [patch workflow](../architecture/patch-workflow.md).

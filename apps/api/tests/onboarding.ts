@@ -105,7 +105,11 @@ async function verify() {
         [scriptRule]: {
           id: scriptRule,
           score: 0,
-          details: { items: [{ url: "https://fixture.test/chart.js" }] },
+          details: {
+            items: [
+              { url: "https://fixture.test/chart.js", wastedBytes: 1024 },
+            ],
+          },
         },
         "total-blocking-time": { id: "total-blocking-time", numericValue: 500 },
         [rule]: {
@@ -235,6 +239,25 @@ async function verify() {
       ),
       { status: 403 },
     );
+    let accessChecks = 0;
+    await assert.rejects(
+      review(
+        {
+          ...ctx,
+          access: async () =>
+            ++accessChecks === 1 ? item : { ...item, commit: "b".repeat(40) },
+        },
+        generate,
+        never,
+      ),
+      { status: 403 },
+    );
+    assert.equal(
+      await db.modelUsageLog.count({
+        where: { execution: { auditId: key, agent: "optimizer" } },
+      }),
+      0,
+    );
     await assert.rejects(review(ctx, generate, never), { status: 503 });
     const draft = await review(ctx, generate, async () => ({
       output: {
@@ -275,7 +298,14 @@ async function verify() {
     source += " ";
     await assert.rejects(review(ctx, command), { status: 422 });
     source = source.slice(0, -1);
-    const applied = await review(ctx, command);
+    const race = await Promise.allSettled([
+      review(ctx, command),
+      review(ctx, command),
+    ]);
+    const winner = race.find((r) => r.status === "fulfilled");
+    assert.ok(winner);
+    assert.equal(race.find((r) => r.status === "rejected")?.reason.status, 422);
+    const applied = winner.value;
     assert.equal(applied?.applied, true);
     assert.deepEqual(await review(ctx), applied);
     await assert.rejects(review(ctx, command), { status: 422 });

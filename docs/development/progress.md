@@ -89,3 +89,9 @@ Added offline repository builds, progress, separate histories and on-demand Ligh
 ## Phase 6
 
 Implemented [optimization review](../ai/optimization-agent.md) from cited analyses with consent, a one-file diff, encrypted application and rollback. Lint, type checking, production build, 44 unit tests, nine Chrome tests and live PostgreSQL and worker checks passed. The SDK and browser tests used fixtures. No paid inference, connected repository writes, candidate app tests or performance gains were verified. Phase 7 covers application-level regression checks.
+
+## Phase 6 stabilization review
+
+Tightened resource matching to require an exact diagnostic row and positive per-resource measurement. Fixed usage accounting for cancelled attempts and preserved rollback from the authenticated stored edit even when eligibility changes. Verified contention handling, authorization and encrypted persistence using PostgreSQL fixtures.
+
+npm run lint, npm run typecheck, npm test (45 passed), npm run build, npm run test:services, npm run test:browser (nine passed) and npm run test:audit passed. Lighthouse 13.9.1 measured the bundled sample at 99 with zero supported findings. This was a pipeline regression check only. No live paid optimization or application-level candidate comparison was run. Phase 6 live acceptance remains open.
