@@ -1,6 +1,6 @@
 # PerfPilot AI
 
-A solo hackathon project for measuring and improving authorized Next.js and React applications. The dashboard supports optional [GitHub App sign-in](docs/integrations/github.md), encrypted persistent sessions, local disconnect, read-only repository discovery and selection at an immutable commit. [Lighthouse audits](docs/architecture/audit-engine.md) run against approved URLs. The optional [root cause agent](docs/ai/root-cause-agent.md) investigates supported findings with explicit consent. AI edits and draft PRs are planned. See [sample verification](docs/testing/audit-tests.md).
+A solo hackathon project for measuring and improving authorized Next.js and React applications. The dashboard supports optional [GitHub App sign-in](docs/integrations/github.md), encrypted persistent sessions, local disconnect, read-only repository discovery and selection at an immutable commit. [Lighthouse audits](docs/architecture/audit-engine.md) run against isolated repository builds or approved URLs. The optional [root cause agent](docs/ai/root-cause-agent.md) investigates supported findings with explicit consent. AI edits and draft PRs are planned. See [sample verification](docs/testing/audit-tests.md).
 
 Use Node 22.17+ on the 22.x line, npm 10 and Docker Compose.
 
@@ -17,3 +17,7 @@ Open the [dashboard](http://localhost:3000/dashboard) or [system status](http://
 Follow the [GitHub App setup](docs/development/github-app.md) to enable [sign-in](http://localhost:3000/auth). Without credentials the public dashboard remains available.
 
 Run these commands from the repository root with Docker running and npm lifecycle scripts enabled. The default API listens on port 4000. Verify [liveness](http://127.0.0.1:4000/health) and [database and queue readiness](http://127.0.0.1:4000/ready). The worker must also be running for the service test. Stop development with Ctrl+C and stop the containers with `npm run services -- down`.
+
+## Audit without deploying
+
+Connect a Vite React or statically exported Next.js repository with a root npm lockfile. Choose **Repositories > Audit performance > Build from GitHub > Start audit**. The dashboard shows the selected revision, lab metrics, findings, request failures and expandable checks. External services are blocked during measurement. See [worker setup and limitations](docs/architecture/audit-engine.md).

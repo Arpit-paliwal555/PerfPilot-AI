@@ -4,7 +4,15 @@ import { timingSafeEqual } from "node:crypto";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import type { Queue } from "bullmq";
 import { z } from "zod";
-import { approved, pin, proof, auditKey } from "@perfpilot/config/dist/audit";
+import {
+  approved,
+  pin,
+  proof,
+  auditKey,
+  repositoryTarget,
+} from "@perfpilot/config/dist/audit";
+import { openReport } from "./ai/evidence";
+import { labDetails } from "./lab-details";
 import {
   AccessError,
   selection,
@@ -84,27 +92,18 @@ export function auditRoutes(
     });
     res.json({ report });
   });
-  async function expire(userId: string) {
-    await db.audit.updateMany({
-      where: {
-        userId,
-        target: { not: null },
-        status: { in: ["PENDING", "RUNNING"] },
-        createdAt: { lt: new Date(Date.now() - 300000) },
-      },
-      data: {
-        status: "FAILED",
-        failure: "Audit deadline exceeded",
-        sessionHash: null,
-      },
-    });
-  }
   router.post("/audit-check", json, async (req, res) => {
-    const { id } = z.object({ id: z.string().cuid() }).strict().parse(req.body);
+    const { id, snapshot } = z
+      .object({ id: z.string().cuid(), snapshot: z.literal(true).optional() })
+      .strict()
+      .parse(req.body);
     const signature = req.get("x-audit-proof") ?? "";
     if (
       !/^[a-f0-9]{64}$/.test(signature) ||
-      !timingSafeEqual(Buffer.from(signature), Buffer.from(proof(id)))
+      !timingSafeEqual(
+        Buffer.from(signature),
+        Buffer.from(proof(snapshot ? "snapshot:" + id : id)),
+      )
     )
       throw new AccessError(403);
     const run = await db.audit.findUnique({
@@ -123,93 +122,90 @@ export function auditRoutes(
       !run.repositoryId ||
       run.status !== "RUNNING" ||
       !run.target ||
-      !approved(run.repositoryId, run.target)
+      (run.target !== repositoryTarget &&
+        !approved(run.repositoryId, run.target))
     )
       throw new AccessError(403);
     const session = await store.session(run.sessionHash, key);
+    if (!session || session.user.id !== run.userId) throw new AccessError(403);
+    const repo = await selected(session, run.repositoryId);
     if (
-      !session ||
-      session.user.id !== run.userId ||
-      (await selected(session, run.repositoryId)).commit !== run.commit ||
+      repo.commit !== run.commit ||
       (await store.session(run.sessionHash, key))?.user.id !== run.userId
     )
       throw new AccessError(403);
+    if (snapshot) {
+      if (run.target !== repositoryTarget) throw new AccessError(403);
+      let files: Record<string, string> | undefined;
+      const project = await provider.inspect(session, repo, {
+        commit: run.commit,
+        visit: () => {},
+        snapshot: (data) => {
+          files = data;
+        },
+      });
+      if (
+        !files ||
+        project.commit !== run.commit ||
+        project.id !== repo.id ||
+        project.framework !== repo.framework ||
+        (await store.session(run.sessionHash, key))?.user.id !== run.userId
+      )
+        throw new AccessError(403);
+      res.json({ files, framework: repo.framework });
+      return;
+    }
     res.sendStatus(204);
   });
   router.post("/audits", json, async (req, res) => {
     const session = await requireSession(req);
-    const { repositoryId, target } = z
-      .object({
-        repositoryId: selection.shape.id,
-        target: z.string().max(1024),
-      })
-      .strict()
-      .parse(req.body);
-    if (!approved(repositoryId, target)) throw new AccessError(403);
+    const input = auditRequest.parse(req.body);
+    const { repositoryId } = input;
+    const target = "mode" in input ? repositoryTarget : input.target;
+    if (!("mode" in input) && !approved(repositoryId, target))
+      throw new AccessError(403);
     auditKey();
     const repo = await selected(session, repositoryId);
-    await pin(target);
+    if (target !== repositoryTarget) await pin(target);
     await requireSession(req);
-    const userId = session.user.id;
-    await expire(userId);
-    if (
-      (await db.audit.count({
-        where: {
-          userId,
-          createdAt: { gt: new Date(Date.now() - 3600000) },
-          target: { not: null },
-        },
-      })) >= 10
-    )
-      throw new AccessError(429);
-    const run = await db.audit
-      .create({
-        data: {
-          userId,
-          repositoryId,
-          target,
-          commit: repo.commit,
-          sessionHash: sessionId(req),
-        },
-        select: { id: true, status: true },
-      })
-      .catch((e) => {
-        if (
-          e instanceof Prisma.PrismaClientKnownRequestError &&
-          e.code === "P2002"
-        )
-          throw new AccessError(429);
-        throw e;
-      });
-    try {
-      await queue.add(
-        "lighthouse",
-        { id: run.id },
-        {
-          jobId: run.id,
-          attempts: 1,
-          removeOnComplete: 100,
-          removeOnFail: 100,
-        },
-      );
-    } catch {
-      await db.audit.updateMany({
-        where: { id: run.id, status: "PENDING" },
-        data: {
-          status: "FAILED",
-          failure: "Queue unavailable",
-          sessionHash: null,
-        },
-      });
-      throw new AccessError(503);
-    }
+    const run = await enqueueAudit(
+      { db, queue },
+      session,
+      repo,
+      target,
+      sessionId(req),
+    );
     res.status(202).json(run);
+  });
+  router.get("/report", async (req, res) => {
+    const session = await requireSession(req);
+    const run = await db.audit.findFirst({
+      where: {
+        id: z.string().cuid().parse(req.query.id),
+        userId: session.user.id,
+        status: "SUCCEEDED",
+      },
+      select: {
+        repositoryId: true,
+        commit: true,
+        sealedReport: true,
+        id: true,
+      },
+    });
+    if (
+      !run?.repositoryId ||
+      !run.sealedReport ||
+      (await selected(session, run.repositoryId)).commit !== run.commit
+    )
+      throw new AccessError(403);
+    await requireSession(req);
+    res.json(labDetails(openReport(run.id, run.sealedReport)));
   });
   router.get("/audits", async (req, res) => {
     const session = await requireSession(req);
     const repositoryId = selection.shape.id.parse(req.query.repositoryId);
     const repo = await selected(session, repositoryId);
-    await expire(session.user.id);
+    await expire(db, session.user.id);
     const runs = await db.audit.findMany({
       where: {
         userId: session.user.id,
@@ -234,16 +230,118 @@ export function auditRoutes(
         },
       },
     });
+    const active = runs.find((r) => r.status === "RUNNING");
+    const stage = active
+      ? (await queue.getJob(active.id).catch(() => undefined))?.progress
+      : undefined;
     await requireSession(req);
-    // Keep charts comparable without disclosing deployment URLs.
+    const urlTarget = runs.find((r) => r.target !== repositoryTarget)?.target;
     res.json(
       runs
-        .filter((run) => run.target === runs[0]?.target)
+        .filter(
+          (run) => run.target === repositoryTarget || run.target === urlTarget,
+        )
         .map(({ target, ...run }) => {
-          void target;
-          return run;
+          return {
+            ...run,
+            mode: target === repositoryTarget ? "repository" : "url",
+            stage:
+              active?.id === run.id && typeof stage === "string"
+                ? stage
+                : undefined,
+          };
         }),
     );
   });
   return router;
+}
+export const auditRequest = z.union([
+  z.strictObject({
+    repositoryId: selection.shape.id,
+    mode: z.literal("repository"),
+  }),
+  z.strictObject({
+    repositoryId: selection.shape.id,
+    target: z.string().max(1024),
+  }),
+]);
+
+async function expire(db: PrismaClient, userId: string) {
+  await db.audit.updateMany({
+    where: {
+      userId,
+      target: { not: null },
+      status: { in: ["PENDING", "RUNNING"] },
+      createdAt: { lt: new Date(Date.now() - 900000) },
+    },
+    data: {
+      status: "FAILED",
+      failure: "Audit deadline exceeded",
+      sessionHash: null,
+    },
+  });
+}
+
+export async function enqueueAudit(
+  { db, queue }: AuditServices,
+  session: Session,
+  repo: { id: string; commit: string },
+  target: string,
+  digest: string,
+) {
+  const repositoryId = repo.id;
+  const userId = session.user.id;
+  await expire(db, userId);
+  if (
+    (await db.audit.count({
+      where: {
+        userId,
+        createdAt: { gt: new Date(Date.now() - 3600000) },
+        target: { not: null },
+      },
+    })) >= 10
+  )
+    throw new AccessError(429);
+  const run = await db.audit
+    .create({
+      data: {
+        userId,
+        repositoryId,
+        target,
+        commit: repo.commit,
+        sessionHash: digest,
+      },
+      select: { id: true, status: true },
+    })
+    .catch((e) => {
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === "P2002"
+      )
+        throw new AccessError(429);
+      throw e;
+    });
+  try {
+    await queue.add(
+      "lighthouse",
+      { id: run.id },
+      {
+        jobId: run.id,
+        attempts: 1,
+        removeOnComplete: 100,
+        removeOnFail: 100,
+      },
+    );
+  } catch {
+    await db.audit.updateMany({
+      where: { id: run.id, status: "PENDING" },
+      data: {
+        status: "FAILED",
+        failure: "Queue unavailable",
+        sessionHash: null,
+      },
+    });
+    throw new AccessError(503);
+  }
+  return run;
 }

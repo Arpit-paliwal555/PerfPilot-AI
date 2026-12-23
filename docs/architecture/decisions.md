@@ -12,3 +12,7 @@
 - Phase 4 measures a deployed URL without checking out repository code. Docker runs Node 24 and Lighthouse 13.9.1 from a separate lockfile. This keeps the host Node 22.17 workspace compatible. Isolated execution blocks third-party assets, so scores represent that constrained environment.
 
 - Phase 5 resolves opaque source citations server-side. Agents receive selected lines without repository credentials or executable tools. Confidence is limited by the observed evidence. See [model selection](../ai/model-selection.md).
+
+## Offline repository measurements
+
+Use a reserved internal target to reuse audit ownership, queue and encrypted storage. Keep deployed and built histories separate because external services are unavailable in the offline runner. Separate dependency retrieval, untrusted build and browser execution to keep credentials and host network access out of repository code.

@@ -20,7 +20,7 @@ Run npm run lint, npm run typecheck, npm test and npm run build with dev stopped
 
 ## Lighthouse
 
-Follow the [audit engine setup](../architecture/audit-engine.md) for the Docker image, URL approvals and key. The [bundled sample](../testing/audit-tests.md) can be verified without real GitHub credentials.
+Follow the [audit engine setup](../architecture/audit-engine.md) for Docker images and AUDIT_KEY. Provision the worker once with `npm run audit:image` and allow outbound access to registry.npmjs.org from the worker. Repository builds need neither AUDIT_TARGETS nor OpenAI. Only deployed-site audits require URL approval. The [bundled sample](../testing/audit-tests.md) can be verified without real GitHub credentials.
 
 ## Optional investigations
 

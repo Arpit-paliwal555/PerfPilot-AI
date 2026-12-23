@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { createHash } from "node:crypto";
 import { AccessError, detectFramework } from "./domain";
 const sha = z.string().regex(/^[a-f0-9]{40}$/);
 const entry = z.object({
@@ -81,4 +82,74 @@ export async function readProject(
     }
   }
   return { framework, sourcePaths };
+}
+
+export async function readSnapshot(
+  commit: string,
+  get: (route: string, params: Record<string, string>) => Promise<unknown>,
+) {
+  const revision = z
+    .object({ sha, tree: z.object({ sha }) })
+    .parse(await get("commits/{commit_sha}", { commit_sha: commit }));
+  if (revision.sha !== commit) throw new AccessError(403);
+  const { tree } = z
+    .object({ truncated: z.literal(false), tree: z.array(entry) })
+    .parse(
+      await get("trees/{tree_sha}", {
+        tree_sha: revision.tree.sha,
+        recursive: "1",
+      }),
+    );
+  const files = tree.filter(
+    (f) =>
+      ["100644", "100755"].includes(f.mode) &&
+      /^[\w@()[\] +.-]+(?:\/[\w@()[\] +.-]+)*$/.test(f.path) &&
+      !f.path
+        .split("/")
+        .some(
+          (s) =>
+            s.startsWith(".") || ["node_modules", "dist", "out"].includes(s),
+        ) &&
+      /^(?:package(?:-lock)?\.json|tsconfig[\w.-]*\.json|index\.html|[\w-]+\.config\.[cm]?[jt]s|(?:src|app|pages|components|lib|styles|assets|public)\/.+|[\w-]+\.(?:[jt]sx?|css))$/.test(
+        f.path,
+      ) &&
+      !/\.(?:pem|key|pfx|p12|env)$/i.test(f.path),
+  );
+  if (
+    files.length > 180 ||
+    files.some((f) => f.size === undefined || f.size > 4_000_000) ||
+    files.reduce((n, f) => n + (f.size ?? 0), 0) > 12_000_000 ||
+    !files.some((f) => f.path === "package-lock.json")
+  )
+    throw new AccessError(422);
+  const result: Record<string, string> = Object.create(null);
+  const deadline = Date.now() + 60000;
+  let cursor = 0;
+  await Promise.all(
+    Array.from({ length: 5 }, async () => {
+      while (cursor < files.length) {
+        if (Date.now() > deadline) throw new AccessError(503);
+        const f = files[cursor++]!;
+        const blob = z
+          .object({
+            sha,
+            encoding: z.literal("base64"),
+            content: z.string().max(6_000_000),
+          })
+          .parse(await get("blobs/{file_sha}", { file_sha: f.sha }));
+        const bytes = Buffer.from(blob.content, "base64");
+        if (
+          blob.sha !== f.sha ||
+          bytes.length !== f.size ||
+          createHash("sha1")
+            .update("blob " + bytes.length + "\0")
+            .update(bytes)
+            .digest("hex") !== f.sha
+        )
+          throw new AccessError(422);
+        result[f.path] = bytes.toString("base64");
+      }
+    }),
+  );
+  return result;
 }

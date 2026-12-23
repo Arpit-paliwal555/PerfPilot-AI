@@ -12,6 +12,8 @@ export type LabMetrics = {
   cls: number;
 };
 export type AuditView = {
+  mode: "repository" | "url";
+  stage?: string;
   id: string;
   repositoryId: string | null;
   commit: string;
@@ -21,6 +23,13 @@ export type AuditView = {
   metrics: LabMetrics | null;
   failure: string | null;
   findings: { id: string; rule: string; severity: string; summary: string }[];
+};
+export type LabDetails = {
+  version: string;
+  requests: number;
+  bytes: number;
+  missing: number;
+  checks: { id: string; title: string; score: number | null; value: string }[];
 };
 export type Investigation = {
   findingId: string;

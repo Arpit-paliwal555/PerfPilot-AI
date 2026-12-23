@@ -41,3 +41,7 @@ Codex reviewed the implementation against AGENTS.md and PLANS.md. Changed eviden
 ## 2026-12-23 Local configuration check
 
 Codex verified GitHub App identity and read-only permissions with the App API, and listed one selected repository using a metadata grant. The local sign-in redirect included PKCE, the expected callback and an HttpOnly cookie. OpenAI verification used synthetic inputs only. No private repository source was submitted.
+
+## Phase 5B
+
+Codex continued the existing implementation, checked the saved report through the server decryption and projection code, bounded lockfile paths and added browser coverage. Excluded local evidence from lint and declared the CommonJS runner global. The first sample regression matched duplicate metric labels. Scoping to the selected run summary preserved the raw metric assertion and the repeat passed, including reload and revoked access.

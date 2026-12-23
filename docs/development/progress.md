@@ -81,3 +81,7 @@ Narrowed source excerpts to literal resource attributes and import expressions. 
 ## 2026-12-23 Live setup checks
 
 All four migrations current. App authentication succeeded with one selected-repository installation. Personal OAuth and deployment auditing remain unverified. The updated gpt-5.4-mini configuration passed build, lint, type checking and 35 automated tests. Live inference is blocked by the OpenAI API credit balance. Phase 5 remains open.
+
+## Phase 5B
+
+Added offline repository builds, progress, separate histories and on-demand Lighthouse diagnostics. Validated lint, typecheck, build, 39 unit tests, 8 Chrome tests, live services and the sample Lighthouse integration. See [measurement scope](../testing/audit-tests.md). Next.js export verification remains open. OpenAI is optional.

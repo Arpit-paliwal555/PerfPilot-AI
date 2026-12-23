@@ -15,6 +15,7 @@ export interface Provider {
     investigation?: {
       commit: string;
       visit: (path: string, source: string) => void;
+      snapshot?: (files: Record<string, string>) => void;
     },
   ): Promise<SelectedRepository>;
 }

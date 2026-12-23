@@ -39,3 +39,7 @@ No live model call was made and no model selection changed. Three SDK transport 
 ## 2026-12-23 Credential verification
 
 The gpt-5-mini metadata endpoint returned 200 but Responses rejected generation with model_not_found and a deprecation message. The project model list included gpt-5.4-mini. A synthetic SDK request using that replacement returned credit_balance_exhausted. Updated the configured model and transport assertion. No live model output was received. Paid evaluation is blocked until API credit is available.
+
+## Phase 5B
+
+Repository measurement uses Lighthouse and deterministic parsing. The worker does not submit source to a model. No live model output or AI quality claim is associated with the measured scores.

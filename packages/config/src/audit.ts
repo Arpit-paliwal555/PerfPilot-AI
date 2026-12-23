@@ -3,6 +3,8 @@ import { Resolver } from "node:dns/promises";
 import { createHmac } from "node:crypto";
 
 export const sampleUrl = "http://sample.test/";
+export const repositoryTarget = "urn:perfpilot:repository";
+export const isolatedPage = "http://repository.test/";
 export function approved(
   repositoryId: string,
   raw: string,

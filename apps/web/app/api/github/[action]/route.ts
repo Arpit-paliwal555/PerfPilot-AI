@@ -6,7 +6,7 @@ async function forward(req: NextRequest, context: Context) {
   const { action } = await context.params;
   const allowed =
     req.method === "GET"
-      ? ["session", "start", "repositories", "audits", "analysis"]
+      ? ["session", "start", "repositories", "audits", "analysis", "report"]
       : ["logout", "repositories", "disconnect", "audits", "analysis"];
   if (!allowed.includes(action)) return new Response(null, { status: 404 });
   const headers = new Headers();
@@ -39,6 +39,8 @@ async function forward(req: NextRequest, context: Context) {
   });
   try {
     const url = new URL("/api/github/" + action, apiOrigin());
+    if (action === "report")
+      url.searchParams.set("id", req.nextUrl.searchParams.get("id") ?? "");
     if (action === "analysis" && req.method === "GET")
       url.searchParams.set(
         "findingId",

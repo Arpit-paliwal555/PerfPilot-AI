@@ -165,6 +165,7 @@ async function test() {
     authorized = true;
     await page.goto(web + "/dashboard/repositories");
     await page.getByRole("link", { name: "Audit performance" }).click();
+    await page.getByRole("radio", { name: /Deployed website/ }).check();
     await page.getByLabel(/Approved application URL/).fill(sampleUrl);
     const response = page.waitForResponse(
       (r) => r.url() === endpoint && r.request().method() === "POST",
@@ -225,9 +226,13 @@ async function test() {
     }
     assert.equal(row.score, parsed.score);
     assert.equal(row.findings.length, parsed.findings.length);
-    await page.getByText("Total Blocking Time", { exact: true }).waitFor();
+    const summary = page
+      .locator("section")
+      .filter({ has: page.getByLabel("Successful audit") })
+      .last();
+    await summary.getByText("Total Blocking Time", { exact: true }).waitFor();
     assert.equal(
-      await page
+      await summary
         .getByText("Total Blocking Time", { exact: true })
         .locator("../strong")
         .textContent(),
@@ -235,6 +240,10 @@ async function test() {
     );
     const read = () => context.request.get(endpoint + "?repositoryId=" + id);
     const body = await (await read()).json();
+    await page.getByText(/Detailed report/).waitFor();
+    await page.reload();
+    await page.getByRole("radio", { name: /Deployed website/ }).check();
+    await page.getByText(/Detailed report/).waitFor();
     assert.equal(body[0].score, row.score);
     assert.ok(
       !("sealedReport" in body[0]) &&
@@ -243,6 +252,12 @@ async function test() {
     );
     authorized = false;
     assert.equal((await read()).status(), 403);
+    assert.equal(
+      (
+        await context.request.get(web + "/api/github/report?id=" + runId)
+      ).status(),
+      403,
+    );
     console.log(
       JSON.stringify({
         lighthouse: report.lighthouseVersion,

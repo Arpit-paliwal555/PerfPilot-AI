@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { readProject } from "./source";
+import { readProject, readSnapshot } from "./source";
 import type { GitHubRepository } from "@perfpilot/shared";
 import type { AppConfig } from "./config";
 import { AccessError, type Provider, type Session } from "./domain";
@@ -213,15 +213,14 @@ export function githubProvider(
                 { ...path, branch: details.default_branch },
               ),
             ).object.sha;
-      const project = await readProject(
-        commit,
-        (route, params) =>
-          request(grant.token, "GET /repos/{owner}/{repo}/git/" + route, {
-            ...path,
-            ...params,
-          }),
-        investigation?.visit,
-      );
+      const get = (route: string, params: Record<string, string>) =>
+        request(grant.token, "GET /repos/{owner}/{repo}/git/" + route, {
+          ...path,
+          ...params,
+        });
+      const project = await readProject(commit, get, investigation?.visit);
+      if (investigation?.snapshot)
+        investigation.snapshot(await readSnapshot(commit, get));
       return {
         ...repo,
         commit,
