@@ -29,6 +29,9 @@ const files = existing
       ".env.release": `DB_PASSWORD=${db}
 REDIS_PASSWORD=${redis}
 # APP_KEY_PATH=/run/perfpilot/github.pem
+# PUBLIC_HOST=demo.example.org
+# HTTPS_BIND=127.0.0.1
+# HTTPS_PORT=443
 `,
       ".env.api": `${policy}# GITHUB_CALLBACK_URL=http://localhost:4400/api/github/callback
 # GITHUB_APP_ID=

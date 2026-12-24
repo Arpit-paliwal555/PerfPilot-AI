@@ -146,3 +146,7 @@ The funded Atlas investigation succeeded. [Region payload profiling](../testing/
 ## Release rehearsal, 2026-12-24
 
 The [deployment guide](../deployment/deployment-guide.md) separates the host worker from containerized services. See [results](../testing/final-test-report.md) and [operational gaps](../security/security-review.md). The original Atlas work was already committed. Publication remains blocked.
+
+## Private HTTPS deployment rehearsal
+
+Started from eb97672. Added an optional digest-pinned HTTPS overlay, service-specific setup guidance and recovery steps. Lint, types, 63 unit tests, 13 Chrome tests, workspace production build and both npm audits passed (zero reported findings). Base and overlay config --quiet passed. Docker Desktop was unresponsive, recovered after an approved restart and the development services were restored. Existing release images passed health and readiness. A production worker consumed a Redis probe. Nginx syntax, local certificate verification, authentication and 429 responses passed. Stopped the test worker and temporary proxy. Real HTTPS hosting, GitHub callbacks, signed deliveries, provider limits and restore drills remain open.

@@ -9,3 +9,7 @@ GET repositories discovers installations and reconciles selections against curre
 ## Live acceptance still required
 
 Use a dedicated authorized installation. Sign in, select a supported project, verify the SHA against GitHub and restart the API. Confirm the session survives. Check denial for another user without control. Remove access and verify signed delivery and refresh clear the selection. Test logout, account disconnect and reauthorization. Record sanitized outcomes only. Local provider fixtures cannot establish these results.
+
+## Release App
+
+Create a separate GitHub App for the private deployment. Replace demo.example.org with the same HTTPS host everywhere. Set homepage and WEB_ORIGIN to https://demo.example.org, callback and GITHUB_CALLBACK_URL to https://demo.example.org/api/github/callback and webhook to https://demo.example.org/api/github/webhook (JSON). Configure the same generated webhook secret on GitHub and API, subscribe to installation and repository access changes, and enable SSL verification. Use selected repositories, metadata read and contents read. Withhold write access for the demo. Configure the complete GitHub variable group in .env.api, enable APP_KEY_PATH in .env.release and mount the RSA key as documented in the [runbook](../deployment/deployment-guide.md). Never put GitHub credentials in web or worker settings. Keep a single API replica for pending OAuth state. Verify login, rejected state, disconnect, delivery signature and revoked access before admitting judges.

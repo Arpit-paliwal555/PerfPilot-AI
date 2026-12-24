@@ -21,6 +21,7 @@
 **/*.pfx
 **/*.p12
 **/.secrets
+**/.edge
 **/.audit-evidence
 **/*.bin
 **/*.log

@@ -1,0 +1,58 @@
+limit_req_zone $binary_remote_addr zone=client:10m rate=15r/s;
+map $request_method $paid_client { default ""; POST $binary_remote_addr; }
+map $request_method $paid_project { default ""; POST $server_name; }
+limit_req_zone $paid_client zone=paid:1m rate=4r/m;
+limit_req_zone $paid_project zone=project:1m rate=12r/m;
+limit_conn_zone $binary_remote_addr zone=connections:1m;
+
+server {
+    listen 8443 ssl default_server;
+    ssl_reject_handshake on;
+    access_log off;
+    return 421;
+}
+
+server {
+    listen 8443 ssl;
+    server_name ${PUBLIC_HOST};
+    ssl_certificate /run/edge/fullchain.pem;
+    ssl_certificate_key /run/edge/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    access_log off;
+    error_log /dev/null;
+    add_header Strict-Transport-Security "max-age=86400" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    auth_basic "PerfPilot private demo";
+    auth_basic_user_file /run/edge/users;
+    client_max_body_size 2m;
+    limit_conn connections 32;
+    limit_req_status 429;
+    limit_req zone=client burst=50 nodelay;
+    proxy_set_header Authorization "";
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_read_timeout 130s;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $backend http://api:4000;
+    set $frontend http://web:3000;
+
+    location = /api/github/webhook {
+        auth_basic off;
+        if ($request_method != POST) { return 405; }
+        proxy_pass $backend;
+    }
+    location = /api/github/callback {
+        if ($request_method != GET) { return 405; }
+        proxy_pass $backend;
+    }
+    location ~ ^/api/github/(analysis|optimization)/?$ {
+        limit_req zone=client burst=50 nodelay;
+        limit_req zone=paid burst=4 nodelay;
+        limit_req zone=project burst=6 nodelay;
+        proxy_pass $frontend;
+    }
+    location / { proxy_pass $frontend; }
+}

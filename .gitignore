@@ -13,6 +13,7 @@ coverage/
 *.pfx
 .npmrc
 .secrets/
+.edge/
 playwright-report/
 test-results/
 .lighthouseci/

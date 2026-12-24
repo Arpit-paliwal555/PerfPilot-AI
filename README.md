@@ -45,3 +45,7 @@ The [Atlas operator recipe](docs/architecture/atlas-multi-file.md) tests four co
 ## Release rehearsal
 
 Start with the [deployment guide](docs/deployment/deployment-guide.md), [local test evidence](docs/testing/final-test-report.md) and [security review](docs/security/security-review.md). Use the [demo script](docs/submission/demo-script.md) and [submission checklist](docs/submission/submission-checklist.md). The Atlas recipe passed functional verification. Its performance outcome remains inconclusive and publication is blocked.
+
+### Private HTTPS deployment
+
+For an invited audience, use the [HTTPS overlay and recovery runbook](docs/deployment/deployment-guide.md#private-https-release) and [GitHub App configuration](docs/integrations/github.md#release-app). The proxy is loopback-only by default. A local certificate rehearsal verified login gating, rate limits and health routes. Public TLS, real provider delivery and recovery still require operator verification. Review [security limits](docs/security/security-review.md) before enabling external access.

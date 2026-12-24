@@ -1,0 +1,16 @@
+services:
+  edge:
+    image: nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?set the bare DNS hostname}
+      NGINX_ENVSUBST_FILTER: ^PUBLIC_HOST$$
+    ports: ["${HTTPS_BIND:-127.0.0.1}:${HTTPS_PORT:-443}:8443"]
+    volumes:
+      - ./edge.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ../../.edge:/run/edge:ro
+    depends_on:
+      web: { condition: service_healthy }
+      api: { condition: service_healthy }

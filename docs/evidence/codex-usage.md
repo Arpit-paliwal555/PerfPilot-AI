@@ -106,3 +106,7 @@ Codex scoped the offline retry assertion to the translations panel, then ran all
 ## Release rehearsal, 2026-12-24
 
 Codex checked tracked files and ignored keys, confirmed the baseline SHA, reopened sealed Lighthouse results, prepared a separate Compose stack and generated credential templates, extended CI and recorded local checks in the [release report](../testing/final-test-report.md). No push, PR or provider spending.
+
+## Private release controls
+
+Codex verified remote eb97672, reviewed historical GitGuardian metadata without disclosing values, added HTTPS configuration, extended CI Compose validation and documented the deployment procedure. Used a temporary localhost certificate, verified it explicitly, tested access and throttling twice including the pinned proxy, and checked the live local worker probe. No external deployment or new model execution. Details in the [security review](../security/security-review.md#https-rehearsal-and-incident-44130066).

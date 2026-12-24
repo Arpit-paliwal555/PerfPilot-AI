@@ -64,3 +64,7 @@ Phase 11A local implementation and checks passed. The [six measurements](docs/te
 ## Release gate
 
 Phase 11A is preserved in caa2894. The [release rehearsal](docs/testing/final-test-report.md) covers the local demo. Keep cloud deployment, remote CI confirmation, GitHub-backed optimization acceptance and approved draft publication open. Profile the long tasks before proposing another Atlas change. Do not discard the first run or change thresholds.
+
+## Private deployment gate
+
+The opt-in Nginx proxy passed loopback TLS, access and throttle checks with GitHub disabled. Before inviting judges verify the domain certificate, firewall, GitHub delivery and revocation, provider spending controls, artifact expiry and backup restoration. Confirm incident 44130066 in GitGuardian. Keep the live benchmark milestone independent of deployment.

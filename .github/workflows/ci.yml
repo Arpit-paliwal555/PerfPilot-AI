@@ -15,6 +15,7 @@ jobs:
       - run: npm run services -- config --quiet
       - run: node infra/docker/init.mjs
       - run: docker compose --env-file .env.release -f infra/docker/release.yaml config --quiet
+      - run: PUBLIC_HOST=demo.example.org docker compose --env-file .env.release -f infra/docker/release.yaml -f infra/docker/https.yaml config --quiet
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
