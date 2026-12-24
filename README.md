@@ -33,3 +33,11 @@ Open the [recorded comparison](http://localhost:3000/dashboard/tests/sample) aft
 ## Resume an optimization
 
 Sign in, connect an authorized repository and open **Audit performance**. Submit an approved HTTPS URL or audit the pinned repository build. Select a supported finding, authorize investigation and patch generation, then apply in isolation. Run checks and a matched comparison. Use **Recent workflows** to resume a finding after navigation or reload. Only a verified improvement can reach explicit branch and draft approval. See [end-to-end testing](docs/testing/end-to-end.md) and [workflow states](docs/architecture/workflow-state-machine.md).
+
+## Local Next.js acceptance sample
+
+[Atlas reproduction and evidence](docs/testing/atlas.md) uses a dedicated Git snapshot, a generated region dictionary, isolated checks and the configured live investigator. Local evidence cannot authorize GitHub publication.
+
+## Phase 11A
+
+The [Atlas operator recipe](docs/architecture/atlas-multi-file.md) tests four coordinated changes against a pinned local Next.js sample. It checks all 280 region payloads, cache and failure handling, then runs matched Lighthouse measurements only after isolated verification. The operator needs the original encrypted investigation and its local Git snapshot. This path cannot publish a change.

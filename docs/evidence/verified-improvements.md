@@ -29,3 +29,11 @@ Both builds passed all twelve checks. Lighthouse 13.9.1 used Chrome 156.0.0.0 wi
 ## Earlier attempt a2d20aae-20da-41e6-ba7e-b1ac11d04f18
 
 The first series was inconclusive because the sample requested a missing favicon. Both versions received the same inline favicon before a new complete series. Neither run was combined with the other. Raw evidence is encrypted locally. See [methodology](../testing/benchmark-methodology.md) and the [sanitized summary](../../apps/web/app/dashboard/tests/sample/measurement.ts).
+
+## Atlas manual comparison, 2026-12-24
+
+**Inconclusive.** [Six measured runs and reproduction](../testing/atlas.md) for local commit 1ae5e004820d0bc7553c41ab128ae95feee844ce and experiment c7af542e-ac5c-4656-b0b9-eba434cacbd4. All twelve checks passed. Median score rose from 68 to 84 and LCP fell from 5042 to 794 ms. TBT increased from 76 to 642 ms with excessive spread. No verified improvement, AI-generated patch or draft PR.
+
+## Phase 11A decision
+
+**Inconclusive.** The [independently checked experiment](../testing/atlas.md#phase-11a-matched-run) reduced cold transfer from 1305538 to 470730 bytes and median LCP from 5107 to 790 ms. Median TBT increased from 101 to 710 ms. Score and TBT variability prevent a verified result. No publication.

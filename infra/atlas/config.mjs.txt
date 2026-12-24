@@ -1,0 +1,37 @@
+import { createHash } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+const letters = [..."abcdefghijklmnopqrstuvwxyz"];
+const codes = letters.flatMap((a) => letters.map((b) => a + b));
+const names = {};
+for (const language of Intl.DisplayNames.supportedLocalesOf(codes)) {
+  const formatter = new Intl.DisplayNames(language, {
+    type: "region",
+    fallback: "none",
+  });
+  for (const code of codes) {
+    const key = code.toUpperCase();
+    const label = formatter.of(key);
+    if (label) (names[key] ??= {})[language] = label;
+  }
+}
+const version = createHash("sha256")
+  .update(JSON.stringify(names))
+  .digest("hex")
+  .slice(0, 16);
+const directory = "regions/" + version;
+mkdirSync("public/" + directory, { recursive: true });
+for (const [code, labels] of Object.entries(names)) {
+  writeFileSync(
+    "public/" + directory + "/" + code + ".json",
+    JSON.stringify(labels),
+  );
+}
+export default {
+  output: "export",
+  experimental: { cpus: 1 },
+  env: {
+    NEXT_PUBLIC_ATLAS_PATH: "/" + directory,
+    NEXT_PUBLIC_ATLAS_CODES: Object.keys(names).join(","),
+    NEXT_PUBLIC_ATLAS_IN: JSON.stringify(names.IN),
+  },
+};

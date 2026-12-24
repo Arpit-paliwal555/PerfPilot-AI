@@ -136,7 +136,11 @@ export async function prepare(snapshot: Snapshot, dir: string) {
 }
 
 export class SandboxTimeout extends Error {}
-export async function isolated(input: Buffer, dir?: string, smoke = false) {
+export async function isolated(
+  input: Buffer,
+  dir?: string,
+  smoke: boolean | "atlas" = false,
+) {
   const name = "perfpilot-" + randomUUID();
   const script = await readFile(
     join(
@@ -179,6 +183,7 @@ export async function isolated(input: Buffer, dir?: string, smoke = false) {
     "--entrypoint=node",
     "-i",
   ];
+  if (smoke === "atlas") args.push("-e", "PERFPILOT_ATLAS=1");
   if (smoke) args.push("-e", "PERFPILOT_SMOKE=1");
   if (dir)
     args.push(

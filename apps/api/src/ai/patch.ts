@@ -1,3 +1,4 @@
+import { atlasPatch } from "@perfpilot/config/dist/atlas";
 import ts from "typescript";
 import { createHash } from "node:crypto";
 import { z } from "zod";
@@ -284,4 +285,37 @@ export function decide(raw: unknown, edits: Edit[]) {
   )
     reject();
   return { edit, impact, explanation };
+}
+
+// Local operator entry point. Keep the network-facing single-file contract unchanged.
+export function planAtlasPatch(
+  files: Record<string, string>,
+  authorized: readonly string[],
+  commit: string,
+  report: unknown,
+  baseline: unknown,
+) {
+  const rule = "render-blocking-insight";
+  const { audit, analysis } = z
+    .object({ audit: z.string().uuid(), analysis: z.unknown() })
+    .parse(report);
+  const { raw } = z
+    .object({ commit: z.literal(commit), raw: z.unknown() })
+    .parse(baseline);
+  const path = "src/app/layout.tsx";
+  const patch = atlasPatch(files, authorized);
+  const source = Buffer.from(files[path]!, "base64").toString("utf8");
+  // Reuse the existing pinned citation, AST and measured resource checks.
+  const { edits } = options(
+    raw,
+    rule,
+    [{ path, source }],
+    analysis,
+    commit,
+    audit + "-" + rule,
+    true,
+  );
+  if (edits.length !== 1 || edits[0]?.recipe !== "defer" || edits[0].line !== 7)
+    reject();
+  return patch;
 }

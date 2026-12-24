@@ -76,3 +76,15 @@ The workflow projection uses stored outcomes and no model. Browser and database 
 ## Cross-phase review, 2026-12-24
 
 Reused the deterministic paired comparison for publication and workflow progress. The contradictory-sample case uses controlled database inputs. No live model request was made in this review. Model quality, available credit and live token costs remain unverified.
+
+## Atlas live acceptance attempt
+
+See [Atlas](../testing/atlas.md). The configured investigator selected gpt-5.4-mini with high reasoning effort because the measured blocking script matched a pinned source candidate. The request returned HTTP 429 credit_balance_exhausted. No token counts or model response were available. No optimizer invocation occurred.
+
+## Atlas funded retry
+
+Local investigation 5a7da2bc-a635-492f-b381-9c770599b0a7 succeeded with gpt-5.4-mini at high effort for source comparison. The SDK returned 467 input and 662 output tokens. The validated report cited the pinned layout at line 7 with medium confidence. Encrypted evidence uses the run ID with -analysis.bin for the provider result and .bin for the validated report. No patch planner call. See [Atlas](../testing/atlas.md).
+
+## Phase 11A attribution
+
+No new inference was requested. The original live investigation 5a7da2bc-a635-492f-b381-9c770599b0a7 used gpt-5.4-mini at high effort with 467 input and 662 output tokens. Its recommendation was to load a local default and cache the rest on demand. Region partitioning, the four implementation templates and test logic were authored in the development workspace. The operator runner uses deterministic replacements. The live investigator and optimization planner did not generate this patch.

@@ -19,7 +19,7 @@ function linted(bytes, target) {
   }
 }
 async function build() {
-  const { files, packages, framework, check, target } = await json(
+  const { files, packages, framework, check, target, atlas } = await json(
     process.stdin,
   );
   for (const [name, data] of Object.entries(files)) {
@@ -87,15 +87,17 @@ async function build() {
         exit: result.status,
         timeout: result.error?.code === "ETIMEDOUT",
         overflow: result.error?.code === "ENOBUFS",
-        included:
-          check === "typecheck"
-            ? result.stdout
-                ?.toString()
-                .split(/\r?\n/)
-                .includes("/tmp/" + target)
-            : check === "lint"
-              ? linted(result.stdout, target)
-              : true,
+        included: (atlas ? [target, "src/app/layout.tsx"] : [target]).every(
+          (target) =>
+            check === "typecheck"
+              ? result.stdout
+                  ?.toString()
+                  .split(/\r?\n/)
+                  .includes("/tmp/" + target)
+              : check === "lint"
+                ? linted(result.stdout, target)
+                : true,
+        ),
         stdout: result.stdout?.toString().slice(-16384) ?? "",
         stderr: result.stderr?.toString().slice(-16384) ?? "",
       }

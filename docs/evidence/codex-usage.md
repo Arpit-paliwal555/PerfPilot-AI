@@ -88,3 +88,17 @@ Codex integrated recent workflow progress across the API and dashboard, added ow
 ## Cross-phase review, 2026-12-24
 
 Codex reviewed the roadmap, strict compiler settings, tracked environment file patterns, sandbox options, owner and revision filters, and draft approval checks. Moved the worker comparison into the shared package and added a database regression that replaces the samples with neutral measurements while retaining a positive summary. See [progress](../development/progress.md) for execution results.
+
+## Atlas baseline
+
+Codex prepared a standalone Next.js dictionary lookup, pinned a local Git snapshot and ran the isolated baseline. Corrected the encrypted marker lookup and submitted a real source-linked investigation request. The provider rejected the request for unavailable credit. See the [execution record](../testing/atlas.md).
+
+After explicit authorization Codex tested the separate manual defer change with the existing patch validator, rollback check and isolated experiment. The new verifier reopened all six reports and independently reproduced the numeric comparison. The conclusion remained inconclusive. No thresholds changed.
+
+Codex reviewed all six raw Atlas network and long-task diagnostics, retried the configured live investigator with the earlier experiment context and measured per-region payloads in an isolated test. The recommended region split is an engineering refinement of the model's chunking suggestion. See [Atlas](../testing/atlas.md).
+
+## Phase 11A work
+
+Codex authored the deterministic Atlas recipe, added file and digest checks and extended the worker verification path for the fixed local manifest. The first attempt stopped on a scope error before execution. The first built candidate timed out during Playwright and was discarded before benchmarking. A discovered validator problem excluded the supported sr-Latn language tag. The revised template permits script subtags. Extra checks cover rejected fetches and malformed responses. No model inference or external repository write was performed.
+
+Codex scoped the offline retry assertion to the translations panel, then ran all twelve isolated checks, compared every generated region with the baseline and reopened all six reports with the existing independent verifier. See [measurements](../testing/atlas.md#phase-11a-matched-run).

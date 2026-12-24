@@ -130,3 +130,15 @@ The workflow previously trusted the stored improvement label and publication che
 - Service readiness, BullMQ probe and onboarding database fixture passed. The controlled URL audit returned Lighthouse 13.9.1, score 97, zero supported findings and 34,011 encrypted bytes.
 - Docker regression passed. Positive fixture 6d259049-d86d-4ba9-9f2f-35c9e38ffff7 passed all twelve checks. Candidate build failure 79a1ccb5-1d4f-49fb-ba2c-9749c5050a31 left functional testing unsupported. Broken keyboard interaction 50ea5e10-aea6-4fa4-8679-59745f43cf42 timed out as expected.
 - The React and Next.js repeated benchmark suites were not rerun in this review. Their prior measurements remain inconclusive. Live GitHub revocation, funded model evaluation and an approved verified App draft remain open under the [acceptance checklist](../../PLANS.md#cross-phase-acceptance-review-2026-12-24). No remote writes or live model requests were made.
+
+## Atlas validation, 2026-12-24
+
+The [local Git sample](../testing/atlas.md) built and passed baseline checks. Lighthouse found an 838864-byte blocking dictionary script. The real investigation stopped at HTTP 429. The owner authorized a separate manual comparison. No GitHub publication was requested or performed. Workspace lint, typecheck, build, 60 automated tests, 13 browser tests, services, URL audit, isolated regression and the two controlled experiment suites passed. Both controlled experiments were inconclusive. Corrected strict typing of the independent sample verifier and checked it against encrypted React reports.
+
+The user-approved manual defer edit passed twelve checks. Six encrypted measurements were independently checked. Increased and variable TBT prevented a verified improvement. Publication remains blocked.
+
+The funded Atlas investigation succeeded. [Region payload profiling](../testing/atlas.md) supports testing a versioned per-region strategy. A new patch, functional parity checks and fresh matched performance results remain outstanding.
+
+## Phase 11A validation
+
+[Atlas run ec9a26bc-c353-42ee-b2cc-7719bf35db3a](../testing/atlas.md#phase-11a-matched-run) passed all twelve isolated checks and all-region equality. The independent verdict was inconclusive. No publishing. Workspace lint, strict type checks, 63 automated tests, production builds, 13 Chrome tests, service integration, URL audit and positive and negative Docker regression cases passed. The final browser assertion was scoped to the translations panel and exercised in the Atlas sandbox. Live GitHub integration and general multi-file support are outside this local recipe.

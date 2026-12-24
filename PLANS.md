@@ -48,3 +48,15 @@ Each stage requires passing static checks, regression tests and reproducible evi
 | [Open a draft PR](https://docs.github.com/en/rest/pulls/pulls#create-a-pull-request) from an existing branch | Pull requests write | Opt-in Phase 9 only |
 
 Use the signed-in user's installation repositories and confirm installation access independently. Check stable repository and owner IDs, effective user permissions and the selected commit on the server. Scope installation tokens to the chosen repository and required permissions. Verify OAuth state, authenticate webhook payloads, deduplicate delivery IDs and invalidate stale grants. Do not request organization administration, member lists, workflows, secrets or Actions access. Keep workflow file changes out of scope. Reauthorize before expanding permissions. No automatic merges.
+
+## Atlas acceptance follow-up
+
+[Local Atlas baseline](docs/testing/atlas.md) verified a Next.js static build and a genuine render-blocking diagnostic. The funded source-linked investigation passed. Design a bounded multi-file change for per-region loading, verify translation parity and first lookup latency, then repeat matched benchmarks. Complete a separate GitHub-backed run on a selected repository before approval or publication. Keep the end-to-end milestone open.
+
+The manual comparison was inconclusive. Investigate the increase in blocking time before any further proposal. Do not promote the manual patch.
+
+## Phase 11A implementation
+
+The [bounded Atlas workflow](docs/architecture/atlas-multi-file.md) uses the original source citation. The only authorized edits are the static generator, page, layout and dictionary test. Require immutable source and output hashes, all twelve checks, exact 280-region parity and independent comparison before considering publication. Live GitHub acceptance and approval remain separate.
+
+Phase 11A local implementation and checks passed. The [six measurements](docs/testing/atlas.md#phase-11a-matched-run) were inconclusive. Keep publication blocked and investigate remaining main-thread work in the Next static assets.

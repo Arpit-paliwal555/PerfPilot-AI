@@ -43,6 +43,7 @@ if (process.env.PERFPILOT_SMOKE === "1") {
     executablePath: "/usr/bin/chromium",
     args: ["--no-sandbox", "--disable-dev-shm-usage"],
   });
+  let stage;
   try {
     const page = await browser.newPage({
       viewport: { width: 1280, height: 800 },
@@ -54,7 +55,14 @@ if (process.env.PERFPILOT_SMOKE === "1") {
       if (m.type() === "error") errors.add("console");
     });
     page.on("pageerror", () => errors.add("exception"));
-    page.on("requestfailed", () => errors.add("request"));
+    let expectedAbort;
+    page.on("requestfailed", (req) => {
+      if (
+        req !== expectedAbort ||
+        !req.failure()?.errorText.includes("ABORTED")
+      )
+        errors.add("request");
+    });
     page.on("response", (r) => {
       if (r.status() >= 400) errors.add("http");
     });
@@ -102,10 +110,98 @@ if (process.env.PERFPILOT_SMOKE === "1") {
         }
       }
     }
-    process.stdout.write(JSON.stringify({ errors: [...errors], interaction }));
+    let lookupMs;
+    if (process.env.PERFPILOT_ATLAS === "1" && interaction === "passed") {
+      page.setDefaultTimeout(5000);
+      const input = page.getByLabel("Region code");
+      const label = (lang, name) =>
+        page
+          .locator('dd[lang="' + lang + '"]')
+          .filter({ hasText: name })
+          .waitFor();
+      const toggle = page.getByRole("button", { name: "Translations" });
+      if (
+        await page.evaluate(() =>
+          globalThis.performance
+            .getEntriesByType("resource")
+            .some((e) => /regions[./]/.test(e.name)),
+        )
+      )
+        throw Error();
+      await toggle.press("Enter");
+      stage = "initial";
+      await label("en", "India");
+      const calls = [];
+      let release;
+      const barrier = new Promise((r) => {
+        release = r;
+      });
+      await page.route("**/regions/*/*.json", async (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin !== origin) return route.abort();
+        const code = url.pathname.split("/").pop();
+        calls.push(code);
+        if (code === "FR.json" && calls.filter((x) => x === code).length === 1)
+          return route.fulfill({ json: {} });
+        if (code === "ES.json") await barrier;
+        await route.continue().catch(() => {});
+      });
+      const start = Date.now();
+      stage = "germany";
+      await input.fill("de");
+      await label("de", "Deutschland");
+      lookupMs = Date.now() - start;
+      stage = "cache";
+      await input.fill("IN");
+      await label("en", "India");
+      await input.fill("DE");
+      await label("de", "Deutschland");
+      if (calls.join() !== "DE.json") throw Error();
+      stage = "malformed";
+      await input.fill("FR");
+      await page.locator("#translations").getByRole("alert").waitFor();
+      await page.getByRole("button", { name: "Retry" }).press("Enter");
+      await label("fr", "France");
+      // Reject one request at the browser fetch boundary without hiding network errors.
+      await page.evaluate(() => {
+        const original = globalThis.fetch;
+        globalThis.fetch = (...args) => {
+          if (String(args[0]).endsWith("/IT.json")) {
+            globalThis.fetch = original;
+            return Promise.reject(new TypeError("Offline test"));
+          }
+          return original(...args);
+        };
+      });
+      stage = "offline";
+      await input.fill("IT");
+      await page.locator("#translations").getByRole("alert").waitFor();
+      await page.getByRole("button", { name: "Retry" }).press("Space");
+      await label("it", "Italia");
+      stage = "cancel";
+      const pending = page.waitForRequest("**/ES.json");
+      await input.fill("ES");
+      expectedAbort = await pending;
+      await page.getByText("Loading translations...").waitFor();
+      await input.fill("IN");
+      await label("en", "India");
+      release();
+      await page.waitForLoadState("networkidle");
+      await label("en", "India");
+      stage = "invalid";
+      await input.fill("1!");
+      await page.getByText("Enter a valid region code.").waitFor();
+      if (calls.join() !== "DE.json,FR.json,FR.json,IT.json,ES.json")
+        throw Error();
+    }
+    process.stdout.write(
+      JSON.stringify({ errors: [...errors], interaction, lookupMs }),
+    );
   } catch (error) {
     process.stdout.write(
       JSON.stringify({
+        stage,
+        strict: error.message.includes("strict mode violation"),
         errors: ["navigation"],
         interaction: error.name === "TimeoutError" ? "timed out" : "failed",
       }),

@@ -1,3 +1,4 @@
+import { atlasPatch } from "@perfpilot/config/dist/atlas";
 import { mkdtemp, chmod, rm } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
@@ -52,6 +53,18 @@ const browser = z.object({
       ]),
     )
     .max(6),
+  stage: z
+    .enum([
+      "initial",
+      "germany",
+      "cache",
+      "malformed",
+      "offline",
+      "cancel",
+      "invalid",
+    ])
+    .optional(),
+  lookupMs: z.number().optional(),
   interaction: z.enum(["passed", "failed", "unsupported", "timed out"]),
 });
 const commands: Record<Check, string> = {
@@ -188,7 +201,7 @@ export async function regression(
 ) {
   const start = Date.now();
   const { snapshot, path, replacement } = pairSchema.parse(pair);
-  const checks: RegressionCheck[] = [];
+
   const logs: Record<string, unknown> = {};
   if (!intact(pair))
     return {
@@ -199,6 +212,46 @@ export async function regression(
       ),
       logs,
     };
+  return runChecks(
+    snapshot,
+    path,
+    { ...snapshot.files, [path]: replacement },
+    start,
+    authorize,
+    capture,
+    false,
+  );
+}
+type Capture = (variant: RegressionCheck["variant"], assets: Buffer) => void;
+export async function atlasRegression(
+  files: Record<string, string>,
+  authorized: readonly string[],
+  authorize: () => Promise<void>,
+  capture: Capture,
+) {
+  const start = Date.now();
+  const patch = atlasPatch(files, authorized);
+  return runChecks(
+    { framework: "Next.js", files: patch.rollback() },
+    "src/app/page.tsx",
+    patch.files,
+    start,
+    authorize,
+    capture,
+    true,
+  );
+}
+async function runChecks(
+  snapshot: Pair["snapshot"],
+  path: string,
+  candidate: Record<string, string>,
+  start: number,
+  authorize: () => Promise<void>,
+  capture: Capture | undefined,
+  atlas: boolean,
+) {
+  const checks: RegressionCheck[] = [];
+  const logs: Record<string, unknown> = {};
   const integrityMs = Date.now() - start;
   let supported = false;
   try {
@@ -235,22 +288,23 @@ export async function regression(
       };
     }
     for (const variant of ["baseline", "candidate"] as const) {
-      const files =
-        variant === "baseline"
-          ? snapshot.files
-          : { ...snapshot.files, [path]: replacement };
+      const files = variant === "baseline" ? snapshot.files : candidate;
       let assets: Record<string, string> | undefined;
       for (const check of requiredChecks) {
         const row = record(variant, check);
         checks.push(row);
         if (check === "integrity") {
+          if (atlas)
+            row.command = "Atlas fixed manifest and SHA-256 verification";
           row.ms = integrityMs;
           row.exit = 0;
           finish(
             row,
             "passed",
             "Pinned source and patch match",
-            "Verified both file digests and exactly one changed line",
+            atlas
+              ? "Verified eight originals and four authorized outputs"
+              : "Verified both file digests and exactly one changed line",
           );
           continue;
         }
@@ -291,11 +345,18 @@ export async function regression(
                   await isolated(
                     Buffer.from(JSON.stringify(assets)),
                     undefined,
-                    true,
+                    atlas && variant === "candidate" ? "atlas" : true,
                   )
                 ).toString(),
               ),
             );
+            if (
+              atlas &&
+              variant === "candidate" &&
+              result.lookupMs === undefined &&
+              result.interaction === "passed"
+            )
+              throw Error();
             logs[key] = result;
             const status =
               result.interaction === "timed out"
@@ -331,6 +392,7 @@ export async function regression(
                   framework: snapshot.framework,
                   check,
                   target: path,
+                  atlas,
                 }),
               ),
               dir,
