@@ -1,3 +1,4 @@
+import { Workflows } from "../../../components/workflows";
 import { Heading, Panel, Empty } from "../../../components/panels";
 import { BrainCircuit } from "lucide-react";
 import { Investigator } from "../../../components/investigator";
@@ -14,13 +15,14 @@ export default async function Page({
         title="AI analysis"
         description="Root causes, issue severity and affected files."
       />
+      {!findingId && <Workflows />}
       <Panel title="AI analysis">
         {findingId ? (
           <Investigator key={findingId} id={findingId} />
         ) : (
           <Empty
             icon={BrainCircuit}
-            title="No audit to analyze"
+            title="Select a finding to analyze"
             href="/dashboard/audit"
             label="View audit"
           >

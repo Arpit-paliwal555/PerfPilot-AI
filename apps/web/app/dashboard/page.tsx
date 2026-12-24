@@ -1,8 +1,9 @@
+import { Workflows } from "../../components/workflows";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Heading, Panel } from "../../components/panels";
 import { Projects } from "../../components/projects";
-import { Performance } from "../../components/performance";
+
 import { Stack } from "../../components/stack";
 import { Button } from "../../components/ui/button";
 import { Status } from "../../components/status";
@@ -15,6 +16,7 @@ export default function Dashboard() {
         title="Overview"
         description="Performance across your connected repositories."
       />
+      <Workflows />
       <section className="panel relative isolate overflow-hidden">
         <div className="hero p-6 sm:p-8">
           <div className="relative z-10 sm:w-2/3">
@@ -35,7 +37,7 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
-      <Performance />
+
       <div className="grid gap-6 xl:grid-cols-2">
         <Panel title="Connected repositories">
           <Projects />

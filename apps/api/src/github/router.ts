@@ -76,7 +76,7 @@ export function githubRouter(
       req.path !== "/webhook" &&
       (!config || req.get("origin") !== config.web)
     ) {
-      res.sendStatus(403);
+      res.status(403).json({ error: 403 });
       return;
     }
     next();

@@ -236,7 +236,7 @@ export function Projects({
                       RUNNING: "Running",
                       FAILED: "Failed",
                       SUCCEEDED: "Completed",
-                      CANCELLED: "Failed",
+                      CANCELLED: "Cancelled",
                     } as const
                   )[repo.latestAudit.status]
                 : "Not audited",

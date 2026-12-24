@@ -6,8 +6,28 @@ async function forward(req: NextRequest, context: Context) {
   const { action } = await context.params;
   const allowed =
     req.method === "GET"
-      ? ["session", "start", "repositories", "audits", "analysis", "report"]
-      : ["logout", "repositories", "disconnect", "audits", "analysis"];
+      ? [
+          "workflows",
+          "session",
+          "start",
+          "repositories",
+          "audits",
+          "analysis",
+          "report",
+          "tests",
+          "optimization",
+        ]
+      : [
+          "cancel",
+          "logout",
+          "draft",
+          "repositories",
+          "disconnect",
+          "audits",
+          "analysis",
+          "tests",
+          "optimization",
+        ];
   if (!allowed.includes(action)) return new Response(null, { status: 404 });
   const headers = new Headers();
   const session = req.cookies.get("pp_session")?.value;
@@ -19,10 +39,14 @@ async function forward(req: NextRequest, context: Context) {
     if (!origin) return new Response(null, { status: 403 });
     headers.set("origin", origin);
     if (
+      action === "draft" ||
+      action === "cancel" ||
       action === "repositories" ||
       action === "disconnect" ||
       action === "audits" ||
-      action === "analysis"
+      action === "analysis" ||
+      action === "optimization" ||
+      action === "tests"
     ) {
       if (
         !req.headers.get("content-type")?.startsWith("application/json") ||
@@ -41,7 +65,12 @@ async function forward(req: NextRequest, context: Context) {
     const url = new URL("/api/github/" + action, apiOrigin());
     if (action === "report")
       url.searchParams.set("id", req.nextUrl.searchParams.get("id") ?? "");
-    if (action === "analysis" && req.method === "GET")
+    if (
+      (action === "analysis" ||
+        action === "optimization" ||
+        action === "tests") &&
+      req.method === "GET"
+    )
       url.searchParams.set(
         "findingId",
         req.nextUrl.searchParams.get("findingId") ?? "",
@@ -51,13 +80,19 @@ async function forward(req: NextRequest, context: Context) {
         "repositoryId",
         req.nextUrl.searchParams.get("repositoryId") ?? "",
       );
+    if (action === "audits" && req.nextUrl.searchParams.has("auditId"))
+      url.searchParams.set("auditId", req.nextUrl.searchParams.get("auditId")!);
     const res = await fetch(url, {
       method: req.method,
       headers,
       body,
       cache: "no-store",
       redirect: "manual",
-      signal: AbortSignal.timeout(action === "analysis" ? 180000 : 28000),
+      signal: AbortSignal.timeout(
+        action === "draft" || action === "analysis" || action === "optimization"
+          ? 180000
+          : 28000,
+      ),
     });
     for (const cookie of res.headers.getSetCookie())
       out.append("set-cookie", cookie);

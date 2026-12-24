@@ -11,7 +11,7 @@ import {
 } from "./evidence";
 import { apiClient, investigate, plan } from "./agent";
 
-type RequestContext = {
+export type RequestContext = {
   db: PrismaClient;
   findingId: string;
   provider: Provider;

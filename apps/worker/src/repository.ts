@@ -9,7 +9,7 @@ export const snapshotSchema = z.strictObject({
   files: z.record(z.string(), z.string()),
   framework: z.enum(["React", "Next.js"]),
 });
-type Snapshot = z.infer<typeof snapshotSchema>;
+export type Snapshot = z.infer<typeof snapshotSchema>;
 export class BuildError extends Error {
   constructor(message: string) {
     super(message);
@@ -82,7 +82,7 @@ export function dependencies({ files, framework }: Snapshot) {
   }
 }
 
-async function prepare(snapshot: Snapshot, dir: string) {
+export async function prepare(snapshot: Snapshot, dir: string) {
   const list = dependencies(snapshot);
   let index = 0,
     total = 0;
@@ -123,9 +123,11 @@ async function prepare(snapshot: Snapshot, dir: string) {
   });
   try {
     await Promise.all(tasks);
-  } catch {
+  } catch (error) {
     stop.abort();
     await Promise.allSettled(tasks);
+    if (error instanceof Error && error.name === "TimeoutError")
+      throw new SandboxTimeout();
     throw new BuildError(
       "Dependency verification failed. Check npm availability and lockfile integrity.",
     );
@@ -133,7 +135,12 @@ async function prepare(snapshot: Snapshot, dir: string) {
   return list.map((x) => x.dir);
 }
 
-async function isolated(input: Buffer, dir?: string) {
+export class SandboxTimeout extends Error {}
+export async function isolated(
+  input: Buffer,
+  dir?: string,
+  smoke: boolean | "atlas" = false,
+) {
   const name = "perfpilot-" + randomUUID();
   const script = await readFile(
     join(
@@ -149,7 +156,17 @@ async function isolated(input: Buffer, dir?: string) {
     "--name",
     name,
     "--pull=never",
+    "--privileged=false",
     "--network=none",
+    "--ipc=private",
+    "--ulimit=nofile=1024:1024",
+    ...[
+      "HTTP_PROXY",
+      "HTTPS_PROXY",
+      "NO_PROXY",
+      "FTP_PROXY",
+      "ALL_PROXY",
+    ].flatMap((k) => ["-e", k + "=", "-e", k.toLowerCase() + "="]),
     "--cap-drop=ALL",
     "--security-opt=no-new-privileges",
     "--read-only",
@@ -166,6 +183,8 @@ async function isolated(input: Buffer, dir?: string) {
     "--entrypoint=node",
     "-i",
   ];
+  if (smoke === "atlas") args.push("-e", "PERFPILOT_ATLAS=1");
+  if (smoke) args.push("-e", "PERFPILOT_SMOKE=1");
   if (dir)
     args.push(
       "--mount",
@@ -174,7 +193,11 @@ async function isolated(input: Buffer, dir?: string) {
       "/tmp",
     );
   args.push(
-    dir ? "node:24-bookworm-slim" : "perfpilot-lighthouse:local",
+    dir
+      ? "node:24-bookworm-slim"
+      : smoke
+        ? "perfpilot-regression:local"
+        : "perfpilot-lighthouse:local",
     dir ? "--input-type=commonjs" : "--input-type=module",
     "-e",
     script,
@@ -184,7 +207,14 @@ async function isolated(input: Buffer, dir?: string) {
       windowsHide: true,
       stdio: ["pipe", "pipe", "ignore"],
     });
-    const timer = setTimeout(fail, dir ? 145000 : 110000);
+    let timedOut = false;
+    const timer = setTimeout(
+      () => {
+        timedOut = true;
+        fail();
+      },
+      dir ? 145000 : 110000,
+    );
     let size = 0,
       finished = false;
     const chunks: Buffer[] = [];
@@ -200,11 +230,13 @@ async function isolated(input: Buffer, dir?: string) {
         () => {},
       );
       reject(
-        new BuildError(
-          dir
-            ? "Offline build failed. Check dependencies, the standard output directory and Docker resources."
-            : "Lighthouse could not measure the isolated page.",
-        ),
+        timedOut
+          ? new SandboxTimeout("Sandbox deadline exceeded")
+          : new BuildError(
+              dir
+                ? "Offline build failed. Check dependencies, the standard output directory and Docker resources."
+                : "Lighthouse could not measure the isolated page.",
+            ),
       );
     }
     child.on("error", fail);

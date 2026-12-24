@@ -110,7 +110,7 @@ export async function readSnapshot(
           (s) =>
             s.startsWith(".") || ["node_modules", "dist", "out"].includes(s),
         ) &&
-      /^(?:package(?:-lock)?\.json|tsconfig[\w.-]*\.json|index\.html|[\w-]+\.config\.[cm]?[jt]s|(?:src|app|pages|components|lib|styles|assets|public)\/.+|[\w-]+\.(?:[jt]sx?|css))$/.test(
+      /^(?:package(?:-lock)?\.json|tsconfig[\w.-]*\.json|index\.html|[\w-]+\.(?:test|spec)\.[cm]?js|[\w-]+\.config\.[cm]?[jt]s|(?:src|app|pages|components|lib|styles|assets|public|tests?|__tests__)\/.+|[\w-]+\.(?:[jt]sx?|css))$/.test(
         f.path,
       ) &&
       !/\.(?:pem|key|pfx|p12|env)$/i.test(f.path),

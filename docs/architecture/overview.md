@@ -33,3 +33,24 @@ PostgreSQL and Redis use separate local volumes. The API and worker import serve
 ## Phase 5
 
 An authenticated investigation request reads encrypted evidence and commit-pinned GitHub files. The API performs bounded, read-only retrieval. A single-turn [agent](../ai/root-cause-agent.md) receives selected data and returns a constrained hypothesis. Only validated output is saved. The Next.js analysis page separates observations, hypotheses and actions.
+
+## Phase 6
+
+The [patch workflow](patch-workflow.md) connects a successful investigation to consent-based planning, validated review and a private sparse working tree. The web client receives a PatchReview and sends versioned commands. Only the server reads the complete source. No new GitHub scopes or database migrations are required.
+
+## Phase 7 and 7B
+
+The [regression workflow](regression.md) uses TestRun, the existing queue, signed worker checks and a separate Playwright image. An applied patch revision is eligible for performance verification only after all twelve checks pass. The [controlled exercise](../testing/regression.md) can be run without AI access.
+
+## Performance experiments
+
+The [comparison worker](performance-validation.md) measures the exact static outputs of isolated checks. PostgreSQL retains attempt history and encrypted Lighthouse reports. The dashboard receives summaries only.
+
+
+## Phase 9 draft publication
+
+The [publication service](../integrations/pull-request-workflow.md) uses the latest passing experiment, an encrypted patch and live GitHub authorization. A database reservation and a create-only branch support retries across API interruptions.
+
+## Workflow integration
+
+The [state machine](workflow-state-machine.md) projects persisted operation records into resumable dashboard links. Publishing independently revalidates evidence and authorization.

@@ -85,3 +85,64 @@ All four migrations current. App authentication succeeded with one selected-repo
 ## Phase 5B
 
 Added offline repository builds, progress, separate histories and on-demand Lighthouse diagnostics. Validated lint, typecheck, build, 39 unit tests, 8 Chrome tests, live services and the sample Lighthouse integration. See [measurement scope](../testing/audit-tests.md). Next.js export verification remains open. OpenAI is optional.
+
+## Phase 6
+
+Implemented [optimization review](../ai/optimization-agent.md) from cited analyses with consent, a one-file diff, encrypted application and rollback. Lint, type checking, production build, 44 unit tests, nine Chrome tests and live PostgreSQL and worker checks passed. The SDK and browser tests used fixtures. No paid inference, connected repository writes, candidate app tests or performance gains were verified. Phase 7 covers application-level regression checks.
+
+## Phase 6 stabilization review
+
+Tightened resource matching to require an exact diagnostic row and positive per-resource measurement. Fixed usage accounting for cancelled attempts and preserved rollback from the authenticated stored edit even when eligibility changes. Verified contention handling, authorization and encrypted persistence using PostgreSQL fixtures.
+
+npm run lint, npm run typecheck, npm test (45 passed), npm run build, npm run test:services, npm run test:browser (nine passed) and npm run test:audit passed. Lighthouse 13.9.1 measured the bundled sample at 99 with zero supported findings. This was a pipeline regression check only. No live paid optimization or application-level candidate comparison was run. Phase 6 live acceptance remains open.
+
+## Phase 7 controlled regression validation
+
+Added TestRun scheduling, signed worker access, a revision-specific gate, encrypted logs and the Test this revision dashboard flow. Both versions of the controlled React priority edit passed Node tests, static builds and Playwright homepage checks. The negative control failed the candidate project test and smoke check despite a successful build. No OpenAI call or connected repository write was needed.
+
+Local checks passed for lint, strict type checking, 48 unit tests, production build, ten Chrome tests, service checks, the bundled Lighthouse audit and the controlled regression exercise. The PostgreSQL regression test injected queue and executor adapters. The Docker fixture exercised the runner separately. Full live GitHub patch execution through the queue and Next.js export coverage remain open. See [setup and limitations](../testing/regression.md).
+
+## Phase 7B isolated verification
+
+Added a versioned twelve-check gate, baseline and candidate integrity checks, TypeScript and ESLint file inclusion, stricter TAP validation, build blocking and Playwright keyboard interaction. Expanded the dashboard with check-specific durations, command summaries, safe diagnostic logs and failure states. See [execution](../architecture/test-execution.md), [sandboxing](../security/sandboxing.md) and [regression tests](../testing/regression-tests.md).
+
+Local lint, strict type checking, 51 unit tests, production build, ten Chrome tests, service checks, the Docker regression suite and the Lighthouse integration passed. The bundled Lighthouse sample scored 98 in this run. That is a pipeline check only. Both negative candidates were blocked. The fixture assertions cover the test process inside Docker. Live GitHub patch-to-worker acceptance, Next.js export coverage, rootless daemon deployment and performance comparisons remain unverified.
+
+## Phase 8 - matched performance validation
+
+Applied the experiment migration and added queued comparisons, encrypted reports, attempt history and a [recorded sample](../evidence/verified-improvements.md). Lint, type checking, 56 unit tests, production builds, 12 browser tests and the live service probe with database fixtures passed. The controlled React edit passed 12 checks and produced six matched measurements with an inconclusive verdict. A live model-generated GitHub patch remains unverified.
+
+
+## Phase 9 draft publication
+
+The review screen binds explicit approval to the patch, destination, experiment and PR content. The API checks access and evidence, persists approval and commit metadata, and refuses conflicting branches. Local migration, lint, production build and live service fixtures passed. A concurrent unit run failed once, followed by 60 passing tests. A concurrent Playwright run lost the Next server. See [GitHub test scope](../testing/github-integration-tests.md). App-authenticated end-to-end acceptance is pending a verified optimization and write grant.
+Type checking passed. All 12 Chrome tests passed in 42.2 seconds with one worker, including the approval and link flow.
+
+## Phase 10 validation, 2026-12-24
+
+The overview and stage entry points resume work by repository, audit, finding and revision. The API derives progress from durable records. Queued cancellations use conditional updates. The controlled browser journey and database recovery scenarios passed. The real Next.js comparison was inconclusive. [Live acceptance and evidence](../testing/end-to-end.md) remain distinct. No external optimization was published.
+
+## Cross-phase review, 2026-12-24
+
+The workflow previously trusted the stored improvement label and publication checked counts and metric shape without recalculating the result. Both now require six artifact records, twelve eligible checks and a positive comparison recomputed from the ordered samples matching the stored comparison. This check does not reread the encrypted artifact contents. A PostgreSQL fixture retained the positive label while substituting neutral samples and confirmed both paths blocked advancement.
+
+- Lint passed after removing a stale type import. Type checking, 60 tests, workspace production build and 13 serial Chrome tests passed. Full and production-only npm audit each reported zero advisories.
+- Service readiness, BullMQ probe and onboarding database fixture passed. The controlled URL audit returned Lighthouse 13.9.1, score 97, zero supported findings and 34,011 encrypted bytes.
+- Docker regression passed. Positive fixture 6d259049-d86d-4ba9-9f2f-35c9e38ffff7 passed all twelve checks. Candidate build failure 79a1ccb5-1d4f-49fb-ba2c-9749c5050a31 left functional testing unsupported. Broken keyboard interaction 50ea5e10-aea6-4fa4-8679-59745f43cf42 timed out as expected.
+- The React and Next.js repeated benchmark suites were not rerun in this review. Their prior measurements remain inconclusive. Live GitHub revocation, funded model evaluation and an approved verified App draft remain open under the [acceptance checklist](../../PLANS.md#cross-phase-acceptance-review-2026-12-24). No remote writes or live model requests were made.
+
+## Atlas validation, 2026-12-24
+
+The [local Git sample](../testing/atlas.md) built and passed baseline checks. Lighthouse found an 838864-byte blocking dictionary script. The real investigation stopped at HTTP 429. The owner authorized a separate manual comparison. No GitHub publication was requested or performed. Workspace lint, typecheck, build, 60 automated tests, 13 browser tests, services, URL audit, isolated regression and the two controlled experiment suites passed. Both controlled experiments were inconclusive. Corrected strict typing of the independent sample verifier and checked it against encrypted React reports.
+
+The user-approved manual defer edit passed twelve checks. Six encrypted measurements were independently checked. Increased and variable TBT prevented a verified improvement. Publication remains blocked.
+
+The funded Atlas investigation succeeded. [Region payload profiling](../testing/atlas.md) supports testing a versioned per-region strategy. A new patch, functional parity checks and fresh matched performance results remain outstanding.
+
+## Phase 11A validation
+
+[Atlas run ec9a26bc-c353-42ee-b2cc-7719bf35db3a](../testing/atlas.md#phase-11a-matched-run) passed all twelve isolated checks and all-region equality. The independent verdict was inconclusive. No publishing. Workspace lint, strict type checks, 63 automated tests, production builds, 13 Chrome tests, service integration, URL audit and positive and negative Docker regression cases passed. The final browser assertion was scoped to the translations panel and exercised in the Atlas sandbox. Live GitHub integration and general multi-file support are outside this local recipe.
+
+## Release rehearsal, 2026-12-24
+
+The [deployment guide](../deployment/deployment-guide.md) separates the host worker from containerized services. See [results](../testing/final-test-report.md) and [operational gaps](../security/security-review.md). The original Atlas work was already committed. Publication remains blocked.

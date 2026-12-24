@@ -419,7 +419,9 @@ test("OAuth state and PKCE binding, session isolation, origin enforcement, signe
       headers: { origin, cookie, "content-type": "application/json" },
       body: JSON.stringify(wanted),
     });
-  assert.equal((await post("https://invalid.example")).status, 403);
+  const deniedOrigin = await post("https://invalid.example");
+  assert.equal(deniedOrigin.status, 403);
+  assert.deepEqual(await deniedOrigin.json(), { error: 403 });
   assert.equal((await post(config.web)).status, 200);
   assert.equal(saved, 1);
   const remove = (body: object, origin = config.web) =>

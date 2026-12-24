@@ -1,0 +1,31 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import config from "../next.config.mjs";
+test("all region payloads preserve translations", () => {
+  const {
+    NEXT_PUBLIC_ATLAS_PATH: path,
+    NEXT_PUBLIC_ATLAS_CODES: codes,
+    NEXT_PUBLIC_ATLAS_IN: initial,
+  } = config.env;
+  const regions = codes.split(",");
+  assert.equal(new Set(regions).size, 280);
+  for (const code of regions) {
+    assert.match(code, /^[A-Z]{2}$/);
+    const labels = JSON.parse(
+      readFileSync("public" + path + "/" + code + ".json", "utf8"),
+    );
+    for (const [lang, label] of Object.entries(labels)) {
+      assert.equal(
+        label,
+        new Intl.DisplayNames(lang, { type: "region" }).of(code),
+      );
+    }
+    if (code === "IN") {
+      assert.deepEqual(labels, JSON.parse(initial));
+      assert.equal(labels.en, "India");
+      assert.ok(Object.keys(labels).length > 50);
+    }
+    if (code === "DE") assert.equal(labels.de, "Deutschland");
+  }
+});

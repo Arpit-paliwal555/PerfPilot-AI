@@ -229,40 +229,64 @@ model TestRun {
   @@index([status, createdAt])
 }
 
+model ExperimentArtifact {
+  id             String          @id @default(cuid())
+  verificationId String
+  verification   VerificationRun @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+  ordinal        Int
+  variant        String
+  sealedReport   Bytes
+  createdAt      DateTime        @default(now())
+
+  @@unique([verificationId, ordinal])
+}
+
 model VerificationRun {
-  id             String    @id @default(cuid())
-  status         RunStatus @default(PENDING)
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @default(now()) @updatedAt
+  revision       Int?
+  sessionHash    String?
+  summary        Json?
+  artifacts      ExperimentArtifact[]
+  id             String               @id @default(cuid())
+  status         RunStatus            @default(PENDING)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @default(now()) @updatedAt
   patchId        String
-  patch          CodePatch @relation(fields: [patchId], references: [id], onDelete: Cascade)
+  patch          CodePatch            @relation(fields: [patchId], references: [id], onDelete: Cascade)
   baselineScore  Int?
   candidateScore Int?
   reportRef      String?
 
+  @@index([patchId, revision, createdAt])
   @@index([patchId, createdAt])
   @@index([status, createdAt])
 }
 
 model PullRequest {
-  id        String    @id @default(cuid())
-  status    PRStatus  @default(PENDING)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @default(now()) @updatedAt
-  patchId   String    @unique
-  patch     CodePatch @relation(fields: [patchId], references: [id], onDelete: Restrict)
-  branch    String
-  githubId  String?   @unique
-  number    Int?
+  id           String    @id @default(cuid())
+  status       PRStatus  @default(PENDING)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @default(now()) @updatedAt
+  patchId      String    @unique
+  patch        CodePatch @relation(fields: [patchId], references: [id], onDelete: Restrict)
+  branch       String
+  githubId     String?   @unique
+  number       Int?
+  url          String?
+  headSha      String?
+  experimentId String?
+  approvedBy   String?
+  approvedAt   DateTime?
+  baseBranch   String?
+  revision     Int?
 
   @@index([status, createdAt])
 }
 
 model AgentExecution {
-  model         String?
-  effort        String?
-  rationale     String?
-  findingKey    String?
+  model      String?
+  effort     String?
+  rationale  String?
+  findingKey String?
   id         String          @id @default(cuid())
   status     RunStatus       @default(PENDING)
   createdAt  DateTime        @default(now())

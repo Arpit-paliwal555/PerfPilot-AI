@@ -43,3 +43,52 @@ The gpt-5-mini metadata endpoint returned 200 but Responses rejected generation 
 ## Phase 5B
 
 Repository measurement uses Lighthouse and deterministic parsing. The worker does not submit source to a model. No live model output or AI quality claim is associated with the measured scores.
+
+## Phase 6
+
+The optimizer uses gpt-5.4-mini with high effort to assess constrained edit choices and loading order. Deterministic validation controls the only source mutations. The SDK fixture checked the high effort request, disabled storage, masked asset and path, and usage extraction. The PostgreSQL test injected a decision and token counts. Neither test establishes live model quality or spend.
+
+## Phase 6 review
+
+The SDK transport fixture passed with masked input, storage disabled and high effort. The injected PostgreSQL fixture exercised loss of access between inspection and generation. The corrected path cancelled before inference with zero optimizer usage entries. No live model request, cost estimate, reasoning comparison or improvement measurement was made during review.
+
+## Phase 7
+
+No OpenAI inference was requested. A controlled decision selected the async script priority recipe. The baseline and patched application passed project, build and Playwright checks. The deliberately broken candidate failed its project and browser checks while still building. These observations test the gate and do not establish model quality or performance gains.
+
+## Phase 7B
+
+No model was called. The controlled fixture used the constrained Phase 6 priority edit and deterministic verification. The successful fixture passed all twelve checks, including project assertions on container isolation. This run provides no evidence about live model accuracy, token consumption or the performance effect of the edit.
+
+## Phase 8
+
+The worker uses deterministic measurement budgets and matched pairs. The sample used a controlled source edit without a model call. The measured spread prevented a directional conclusion.
+
+
+## Phase 9 draft publication
+
+Draft titles and descriptions are deterministic. The server quotes the stored analysis hypothesis and renders measured medians, risks and check outcomes. No additional model was invoked for publication. The live transport test used approved documentation text without AI or performance data.
+
+## Phase 10
+
+The workflow projection uses stored outcomes and no model. Browser and database scenarios use controlled responses. The Next.js experiment uses a constrained fixture edit. No paid inference or live optimization publishing was exercised in this phase.
+
+## Cross-phase review, 2026-12-24
+
+Reused the deterministic paired comparison for publication and workflow progress. The contradictory-sample case uses controlled database inputs. No live model request was made in this review. Model quality, available credit and live token costs remain unverified.
+
+## Atlas live acceptance attempt
+
+See [Atlas](../testing/atlas.md). The configured investigator selected gpt-5.4-mini with high reasoning effort because the measured blocking script matched a pinned source candidate. The request returned HTTP 429 credit_balance_exhausted. No token counts or model response were available. No optimizer invocation occurred.
+
+## Atlas funded retry
+
+Local investigation 5a7da2bc-a635-492f-b381-9c770599b0a7 succeeded with gpt-5.4-mini at high effort for source comparison. The SDK returned 467 input and 662 output tokens. The validated report cited the pinned layout at line 7 with medium confidence. Encrypted evidence uses the run ID with -analysis.bin for the provider result and .bin for the validated report. No patch planner call. See [Atlas](../testing/atlas.md).
+
+## Phase 11A attribution
+
+No new inference was requested. The original live investigation 5a7da2bc-a635-492f-b381-9c770599b0a7 used gpt-5.4-mini at high effort with 467 input and 662 output tokens. Its recommendation was to load a local default and cache the rest on demand. Region partitioning, the four implementation templates and test logic were authored in the development workspace. The operator runner uses deterministic replacements. The live investigator and optimization planner did not generate this patch.
+
+## Release rehearsal, 2026-12-24
+
+No new OpenAI execution. Reused the high-effort gpt-5.4-mini investigation (467 input and 662 output tokens) as prior evidence only. The deterministic split remains separate. No evidence justifies another generated patch or a performance claim.

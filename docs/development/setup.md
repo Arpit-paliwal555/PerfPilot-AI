@@ -25,3 +25,28 @@ Follow the [audit engine setup](../architecture/audit-engine.md) for Docker imag
 ## Optional investigations
 
 Apply migrations and configure OPENAI_API_KEY on the API server. Keep GitHub and audit configuration active. See [setup and consent](../ai/root-cause-agent.md) and [local tests](../testing/ai-evaluations.md).
+
+## Patch proposals
+
+Use the same API keys and migrations as investigations. Run npm ci after updating to register TypeScript as an API runtime parser. From a cited analysis select Review optimization, authorize model use and generate a proposal. Check [eligibility and risks](../ai/optimization-agent.md). Never grant GitHub write scopes for this workflow.
+
+## Regression runner
+
+After npm ci and npm run audit:image, provision the local Playwright image with npm run regression:image. Use Linux containers and a dedicated worker with registry access. See [supported Node tests and offline fixtures](../testing/regression.md). Keep the API, worker and shared package builds in sync. No additional credentials are required.
+
+## Phase 7B verification
+
+Use the [current fixture setup](../testing/regression-tests.md) and [sandbox requirements](../security/sandboxing.md). The worker and API must both use regression-v2. Recheck previously applied revisions after upgrading. No database migration is required.
+
+## Performance comparisons
+
+Run `npm run generate` and `npm run migrate` with PostgreSQL available before restarting the API and worker. Use the verification and Lighthouse images described in the [benchmark procedure](../testing/benchmark-methodology.md). Run `npm run test:experiment` on an idle host. The static /dashboard/tests/sample snapshot stays fixed across local reruns.
+
+
+## Phase 9 draft publication
+
+For optional draft publishing, follow the [migration, GitHub permission and approval steps](../integrations/pull-request-workflow.md). Leave GITHUB_DRAFTS unset for ordinary read-only use.
+
+## Workflow checks
+
+Run [the end-to-end checks](../testing/end-to-end.md) after building the sandbox images. The standalone Next.js fixture pins its own type dependencies for offline compilation.

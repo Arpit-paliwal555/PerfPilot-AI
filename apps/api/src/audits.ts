@@ -1,3 +1,7 @@
+import { workflows, cancellation, cancel } from "./workflows";
+import { approval, draftState, publish } from "./publication";
+import { testsFor, regressionInput } from "./regression";
+import { history, startExperiment } from "./experiments";
 import { Router } from "express";
 import express from "express";
 import { timingSafeEqual } from "node:crypto";
@@ -21,6 +25,7 @@ import {
 } from "./github/domain";
 import type { Store } from "./github/store";
 import type { Request } from "express";
+import { review, change } from "./ai/optimization";
 import { analyze } from "./ai/service";
 
 export type AuditServices = { db: PrismaClient; queue: Queue };
@@ -42,6 +47,136 @@ export function auditRoutes(
     return repo;
   }
   const findingKey = z.string().cuid();
+  async function patchContext(req: Request, findingId: string) {
+    const session = await requireSession(req);
+    return {
+      session,
+      db,
+      provider,
+      findingId,
+      access: async (id: string) => {
+        const repo = await selected(session, id);
+        if ((await requireSession(req)).user.id !== session.user.id)
+          throw new AccessError(403);
+        return repo;
+      },
+    };
+  }
+  router.post("/regression-check", json, async (req, res) => {
+    const pair = await regressionInput(
+      db,
+      provider,
+      store,
+      key,
+      selected,
+      req.body,
+      req.get("x-audit-proof") ?? "",
+    );
+    if (pair) res.json(pair);
+    else res.sendStatus(204);
+  });
+  router.get("/workflows", async (req, res) => {
+    const session = await requireSession(req);
+    const live = await provider.discover(session);
+    const access = await store.read(session.user.id, live);
+    await expire(db, session.user.id);
+    const items = await workflows(db, session.user.id, access.selected);
+    if ((await requireSession(req)).user.id !== session.user.id)
+      throw new AccessError(403);
+    res.json({ items, revoked: access.revoked });
+  });
+  router.post("/cancel", json, async (req, res) => {
+    const session = await requireSession(req);
+    const { repositoryId, kind, id } = cancellation.parse(req.body);
+    const repo = await selected(session, repositoryId);
+    if ((await requireSession(req)).user.id !== session.user.id)
+      throw new AccessError(403);
+    await cancel(db, session.user.id, repo, kind, id);
+    res.sendStatus(204);
+  });
+  router.post("/draft", json, async (req, res) => {
+    const input = approval.parse(req.body);
+    res.json(await publish(await patchContext(req, input.findingId), input));
+  });
+  router.get("/tests", async (req, res) => {
+    const context = await patchContext(
+      req,
+      findingKey.parse(req.query.findingId),
+    );
+    const patch = await review(context);
+    if (!patch) throw new AccessError(422);
+    const gate = patch.applied
+      ? await testsFor(db, patch)
+      : {
+          patchId: patch.id,
+          revision: patch.revision,
+          commit: patch.commit,
+          runId: null,
+          status: "idle",
+          outcome: null,
+          checks: [],
+          eligible: false,
+        };
+    const experiments = await history(db, patch);
+    res.json({
+      ...gate,
+      applied: patch.applied,
+      experiments,
+      draft: await draftState(context, patch, experiments[0], gate.eligible),
+    });
+  });
+  router.post("/tests", json, async (req, res) => {
+    const input = z
+      .strictObject({
+        findingId: findingKey,
+        previousExperiment: z.string().cuid().nullable().optional(),
+        patchId: z.string().cuid(),
+        revision: z.number().int().positive(),
+      })
+      .parse(req.body);
+    const context = await patchContext(req, input.findingId);
+    const patch = await review(context);
+    if (
+      !patch?.applied ||
+      patch.id !== input.patchId ||
+      patch.revision !== input.revision
+    )
+      throw new AccessError(422);
+    if (input.previousExperiment !== undefined) {
+      await startExperiment(
+        db,
+        patch,
+        queue,
+        context.session.user.id,
+        sessionId(req),
+        input.previousExperiment,
+      );
+      res.sendStatus(204);
+      return;
+    }
+    res.status(202).json(
+      await testsFor(db, patch, {
+        queue,
+        sessionHash: sessionId(req),
+        userId: context.session.user.id,
+      }),
+    );
+  });
+  router.get("/optimization", async (req, res) => {
+    const context = await patchContext(
+      req,
+      findingKey.parse(req.query.findingId),
+    );
+    res.json({
+      patch: await review(context),
+      configured: !!process.env.OPENAI_API_KEY,
+    });
+  });
+  router.post("/optimization", json, async (req, res) => {
+    const command = change.parse(req.body);
+    const context = await patchContext(req, command.findingId);
+    res.json({ patch: await review(context, command) });
+  });
   router.get("/analysis", async (req, res) => {
     const session = await requireSession(req);
     const finding = await db.auditFinding.findFirst({
@@ -235,7 +370,13 @@ export function auditRoutes(
       ? (await queue.getJob(active.id).catch(() => undefined))?.progress
       : undefined;
     await requireSession(req);
-    const urlTarget = runs.find((r) => r.target !== repositoryTarget)?.target;
+    const requested =
+      req.query.auditId === undefined
+        ? undefined
+        : z.string().cuid().parse(req.query.auditId);
+    const urlTarget =
+      runs.find((r) => r.id === requested && r.target !== repositoryTarget)
+        ?.target ?? runs.find((r) => r.target !== repositoryTarget)?.target;
     res.json(
       runs
         .filter(

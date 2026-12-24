@@ -13,10 +13,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run services -- config --quiet
+      - run: node infra/docker/init.mjs
+      - run: docker compose --env-file .env.release -f infra/docker/release.yaml config --quiet
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser -- --workers=1
       - run: npm run services -- up -d --wait
       - name: Check database and worker
         run: |

@@ -1,0 +1,117 @@
+"use client";
+import React from "react";
+type Labels = Record<string, string>;
+const codes = new Set(process.env.NEXT_PUBLIC_ATLAS_CODES!.split(","));
+const cache = new Map<string, Labels>([
+  ["IN", JSON.parse(process.env.NEXT_PUBLIC_ATLAS_IN!)],
+]);
+function valid(data: unknown): data is Labels {
+  return (
+    !!data &&
+    typeof data === "object" &&
+    !Array.isArray(data) &&
+    Object.keys(data).length > 0 &&
+    Object.entries(data).every(
+      ([key, value]) =>
+        /^[a-z]{2,3}(?:-[A-Z][a-z]{3})?$/.test(key) &&
+        typeof value === "string" &&
+        value.length > 0,
+    )
+  );
+}
+export default function Page() {
+  const [open, setOpen] = React.useState(false);
+  const [code, setCode] = React.useState("IN");
+  const [attempt, retry] = React.useReducer((n) => n + 1, 0);
+  const [failed, setFailed] = React.useState("");
+  const [, refresh] = React.useReducer((n) => n + 1, 0);
+  const known = codes.has(code);
+  const labels = cache.get(code);
+  React.useEffect(() => {
+    if (!open || !known || labels) return;
+    const controller = new AbortController();
+    let active = true;
+    const timer = setTimeout(() => controller.abort(), 10000);
+    async function lookup() {
+      try {
+        const response = await fetch(
+          process.env.NEXT_PUBLIC_ATLAS_PATH + "/" + code + ".json",
+          { signal: controller.signal },
+        );
+        if (!response.ok) throw Error();
+        const data: unknown = await response.json();
+        if (!valid(data)) throw Error();
+        if (active) {
+          cache.set(code, data);
+          refresh();
+        }
+      } catch {
+        if (active) setFailed(code);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    void lookup();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [open, known, code, labels, attempt]);
+  return (
+    <main>
+      <h1>Atlas</h1>
+      <p>Look up a two-letter region code across languages.</p>
+      <button
+        aria-expanded={open}
+        aria-controls="translations"
+        onClick={() => {
+          setFailed("");
+          setOpen(!open);
+        }}
+      >
+        Translations
+      </button>
+      <section hidden={!open} id="translations">
+        <label>
+          Region code{" "}
+          <input
+            maxLength={2}
+            value={code}
+            onChange={(e) => {
+              setFailed("");
+              setCode(e.target.value.toUpperCase());
+            }}
+          />
+        </label>
+        {open &&
+          (!known ? (
+            <p role="status">Enter a valid region code.</p>
+          ) : labels ? (
+            <dl>
+              {Object.entries(labels).map(([lang, name]) => (
+                <div key={lang}>
+                  <dt>{lang}</dt>
+                  <dd lang={lang}>{name}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : failed === code ? (
+            <div role="alert">
+              Unable to load translations.{" "}
+              <button
+                onClick={() => {
+                  setFailed("");
+                  retry();
+                }}
+              >
+                Retry
+              </button>
+            </div>
+          ) : (
+            <p role="status">Loading translations...</p>
+          ))}
+      </section>
+    </main>
+  );
+}
