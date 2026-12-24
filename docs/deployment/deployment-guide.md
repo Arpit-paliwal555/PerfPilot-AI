@@ -1,5 +1,7 @@
 # Single-host release rehearsal
 
+Upgrading from the original release configuration? Run `node infra/docker/init.mjs --bindings-only` once from the root before using Compose. Skip the normal initialization step below. This preserves existing credentials and creates three ignored files (.env.postgres, .env.redis and .env.database) that reference the release variables. Fresh installations create them automatically. Keep using the explicit release env file and a clean shell.
+
 Use a trusted dedicated host with Node 22.17+ (prefer a maintained patched LTS), Git, npm, Chrome, Docker Compose v2 and Linux containers. Work at the repository root with a clean shell and no inherited service variables. Keep development and release volumes separate. These commands use POSIX shell syntax. On Windows use npm.cmd and run each command separately.
 
 ```sh

@@ -8,10 +8,10 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    env_file: ../../.env.postgres
     environment:
       POSTGRES_USER: perfpilot
       POSTGRES_DB: perfpilot
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
     ports: ["127.0.0.1:25432:5432"]
     volumes: ["db:/var/lib/postgresql/data"]
     healthcheck:
@@ -22,8 +22,7 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+    env_file: ../../.env.redis
     command:
       - sh
       - -ec
@@ -43,12 +42,10 @@ services:
     <<: *app
     image: perfpilot-api:release
     build: { context: ../.., dockerfile: infra/docker/Dockerfile, target: api }
-    env_file: ../../.env.api
+    env_file: [../../.env.api, ../../.env.database, ../../.env.redis]
     environment:
-      DATABASE_URL: postgresql://perfpilot:${DB_PASSWORD}@postgres:5432/perfpilot
       REDIS_HOST: redis
       REDIS_PORT: "6379"
-      REDIS_PASSWORD: ${REDIS_PASSWORD}
       API_PORT: "4000"
       GITHUB_PRIVATE_KEY_PATH: ${APP_KEY_PATH:-}
     volumes: ["../../.secrets:/run/perfpilot:ro"]
