@@ -41,3 +41,7 @@ Sign in, connect an authorized repository and open **Audit performance**. Submit
 ## Phase 11A
 
 The [Atlas operator recipe](docs/architecture/atlas-multi-file.md) tests four coordinated changes against a pinned local Next.js sample. It checks all 280 region payloads, cache and failure handling, then runs matched Lighthouse measurements only after isolated verification. The operator needs the original encrypted investigation and its local Git snapshot. This path cannot publish a change.
+
+## Release rehearsal
+
+Start with the [deployment guide](docs/deployment/deployment-guide.md), [local test evidence](docs/testing/final-test-report.md) and [security review](docs/security/security-review.md). Use the [demo script](docs/submission/demo-script.md) and [submission checklist](docs/submission/submission-checklist.md). The Atlas recipe passed functional verification. Its performance outcome remains inconclusive and publication is blocked.

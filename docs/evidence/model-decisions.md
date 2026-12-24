@@ -88,3 +88,7 @@ Local investigation 5a7da2bc-a635-492f-b381-9c770599b0a7 succeeded with gpt-5.4-
 ## Phase 11A attribution
 
 No new inference was requested. The original live investigation 5a7da2bc-a635-492f-b381-9c770599b0a7 used gpt-5.4-mini at high effort with 467 input and 662 output tokens. Its recommendation was to load a local default and cache the rest on demand. Region partitioning, the four implementation templates and test logic were authored in the development workspace. The operator runner uses deterministic replacements. The live investigator and optimization planner did not generate this patch.
+
+## Release rehearsal, 2026-12-24
+
+No new OpenAI execution. Reused the high-effort gpt-5.4-mini investigation (467 input and 662 output tokens) as prior evidence only. The deterministic split remains separate. No evidence justifies another generated patch or a performance claim.

@@ -142,3 +142,7 @@ The funded Atlas investigation succeeded. [Region payload profiling](../testing/
 ## Phase 11A validation
 
 [Atlas run ec9a26bc-c353-42ee-b2cc-7719bf35db3a](../testing/atlas.md#phase-11a-matched-run) passed all twelve isolated checks and all-region equality. The independent verdict was inconclusive. No publishing. Workspace lint, strict type checks, 63 automated tests, production builds, 13 Chrome tests, service integration, URL audit and positive and negative Docker regression cases passed. The final browser assertion was scoped to the translations panel and exercised in the Atlas sandbox. Live GitHub integration and general multi-file support are outside this local recipe.
+
+## Release rehearsal, 2026-12-24
+
+The [deployment guide](../deployment/deployment-guide.md) separates the host worker from containerized services. See [results](../testing/final-test-report.md) and [operational gaps](../security/security-review.md). The original Atlas work was already committed. Publication remains blocked.

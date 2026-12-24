@@ -60,3 +60,7 @@ The manual comparison was inconclusive. Investigate the increase in blocking tim
 The [bounded Atlas workflow](docs/architecture/atlas-multi-file.md) uses the original source citation. The only authorized edits are the static generator, page, layout and dictionary test. Require immutable source and output hashes, all twelve checks, exact 280-region parity and independent comparison before considering publication. Live GitHub acceptance and approval remain separate.
 
 Phase 11A local implementation and checks passed. The [six measurements](docs/testing/atlas.md#phase-11a-matched-run) were inconclusive. Keep publication blocked and investigate remaining main-thread work in the Next static assets.
+
+## Release gate
+
+Phase 11A is preserved in caa2894. The [release rehearsal](docs/testing/final-test-report.md) covers the local demo. Keep cloud deployment, remote CI confirmation, GitHub-backed optimization acceptance and approved draft publication open. Profile the long tasks before proposing another Atlas change. Do not discard the first run or change thresholds.

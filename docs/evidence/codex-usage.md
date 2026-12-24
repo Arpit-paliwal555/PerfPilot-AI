@@ -102,3 +102,7 @@ Codex reviewed all six raw Atlas network and long-task diagnostics, retried the 
 Codex authored the deterministic Atlas recipe, added file and digest checks and extended the worker verification path for the fixed local manifest. The first attempt stopped on a scope error before execution. The first built candidate timed out during Playwright and was discarded before benchmarking. A discovered validator problem excluded the supported sr-Latn language tag. The revised template permits script subtags. Extra checks cover rejected fetches and malformed responses. No model inference or external repository write was performed.
 
 Codex scoped the offline retry assertion to the translations panel, then ran all twelve isolated checks, compared every generated region with the baseline and reopened all six reports with the existing independent verifier. See [measurements](../testing/atlas.md#phase-11a-matched-run).
+
+## Release rehearsal, 2026-12-24
+
+Codex checked tracked files and ignored keys, confirmed the baseline SHA, reopened sealed Lighthouse results, prepared a separate Compose stack and generated credential templates, extended CI and recorded local checks in the [release report](../testing/final-test-report.md). No push, PR or provider spending.

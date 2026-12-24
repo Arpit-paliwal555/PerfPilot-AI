@@ -37,3 +37,7 @@ The first series was inconclusive because the sample requested a missing favicon
 ## Phase 11A decision
 
 **Inconclusive.** The [independently checked experiment](../testing/atlas.md#phase-11a-matched-run) reduced cold transfer from 1305538 to 470730 bytes and median LCP from 5107 to 790 ms. Median TBT increased from 101 to 710 ms. Score and TBT variability prevent a verified result. No publication.
+
+## Release review, 2026-12-24
+
+Reopened candidate audits 2, 3 and 6 in ec9a26bc-c353-42ee-b2cc-7719bf35db3a. Their two longest tasks were 281/261, 354/286 and 333/309 ms. Four different Next chunks appear across those pairs, including the Turbopack runtime. No single source function was identified. The independent verifier reproduced Inconclusive for score and TBT. No new measurements of Atlas or optimization claim. Preserve the original reports and collect traces before another edit.

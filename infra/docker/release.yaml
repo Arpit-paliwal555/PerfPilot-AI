@@ -1,0 +1,92 @@
+name: perfpilot-release
+x-app: &app
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  init: true
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: perfpilot
+      POSTGRES_DB: perfpilot
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+    ports: ["127.0.0.1:25432:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U perfpilot"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+    command:
+      - sh
+      - -ec
+      - 'printf "requirepass %s\n" "$$REDIS_PASSWORD" | exec docker-entrypoint.sh redis-server - --appendonly yes --maxmemory-policy noeviction'
+    ports: ["127.0.0.1:26379:6379"]
+    volumes: ["queue:/data"]
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -qx PONG',
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  api:
+    <<: *app
+    image: perfpilot-api:release
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile, target: api }
+    env_file: ../../.env.api
+    environment:
+      DATABASE_URL: postgresql://perfpilot:${DB_PASSWORD}@postgres:5432/perfpilot
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      API_PORT: "4000"
+      GITHUB_PRIVATE_KEY_PATH: ${APP_KEY_PATH:-}
+    volumes: ["../../.secrets:/run/perfpilot:ro"]
+    ports: ["127.0.0.1:4400:4000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4000/ready').then(r=>process.exit(+!r.ok))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  web:
+    <<: *app
+    image: perfpilot-web:release
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile, target: web }
+    environment:
+      API_URL: http://api:4000
+    ports: ["127.0.0.1:3300:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(+!r.ok))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+volumes:
+  db:
+  queue:
