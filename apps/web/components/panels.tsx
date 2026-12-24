@@ -157,7 +157,7 @@ export function Review({ issue }: { issue?: Optimization }) {
     <Panel title="Proposed changes">
       <Empty
         icon={GitCompare}
-        title="No patch to review"
+        title="Select a source-backed investigation"
         href="/dashboard/analysis"
         label="View AI analysis"
       >

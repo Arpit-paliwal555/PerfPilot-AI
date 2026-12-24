@@ -129,7 +129,9 @@ export function RegressionPanel({ findingId }: { findingId: string }) {
           )}
           <p role="status" className="font-semibold">
             {data.eligible
-              ? "All checks passed. Ready for performance verification."
+              ? data.experiments?.length
+                ? "Regression checks passed. See the comparison for performance results."
+                : "All checks passed. Ready for performance verification."
               : data.status === "idle"
                 ? data.applied === false
                   ? "Patch rolled back. Reapply to test a new revision."
@@ -138,7 +140,9 @@ export function RegressionPanel({ findingId }: { findingId: string }) {
                   ? "Queued"
                   : data.status === "RUNNING"
                     ? "Running isolated checks"
-                    : "Verification blocked"}
+                    : data.status === "CANCELLED"
+                      ? "Checks cancelled"
+                      : "Verification blocked"}
           </p>
           {data.outcome && (
             <p className={"font-medium capitalize " + colors[data.outcome]}>
@@ -188,7 +192,7 @@ export function RegressionPanel({ findingId }: { findingId: string }) {
             </div>
           )}
           {data.applied !== false &&
-            ["idle", "FAILED"].includes(data.status) && (
+            ["idle", "CANCELLED", "FAILED"].includes(data.status) && (
               <>
                 <p>
                   Verify integrity, TypeScript, ESLint, tests, builds and

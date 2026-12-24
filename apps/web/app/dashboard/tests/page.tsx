@@ -1,3 +1,4 @@
+import { Workflows } from "../../../components/workflows";
 import Link from "next/link";
 import { RegressionPanel } from "../../../components/regression-panel";
 import { Heading, Panel, Empty } from "../../../components/panels";
@@ -15,14 +16,17 @@ export default async function Page({
         title="Test results"
         description="Baseline and candidate checks for the selected patch."
       />
-      <Link className="accent underline" href="/dashboard/tests/sample">View a measured React comparison</Link>
+      {!findingId && <Workflows />}
+      <Link className="accent underline" href="/dashboard/tests/sample">
+        View a measured React comparison
+      </Link>
       <Panel title="Test results">
         {findingId ? (
           <RegressionPanel key={findingId} findingId={findingId} />
         ) : (
           <Empty
             icon={FlaskConical}
-            title="No test runs"
+            title="Select an applied patch"
             href="/dashboard/optimization"
             label="Review optimization"
           >

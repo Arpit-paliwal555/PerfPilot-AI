@@ -7,12 +7,13 @@ import { sealReport } from "../src/report";
 import { options, apply, decide } from "../../api/src/ai/patch";
 
 async function run() {
-  const path = "src/main.jsx";
+  const next = process.argv.includes("--next");
+  const path = next ? "src/pages/index.jsx" : "src/main.jsx";
   const files: Record<string, string> = {};
   for (const file of [
     "package.json",
     "package-lock.json",
-    "index.html",
+    next ? "next.config.mjs" : "index.html",
     "tsconfig.json",
     "eslint.config.mjs",
     path,
@@ -20,7 +21,9 @@ async function run() {
     "tests/page.test.mjs",
   ]) {
     files[file] = (
-      await readFile("tests/fixtures/regression/" + file)
+      await readFile(
+        "tests/fixtures/" + (next ? "next-workflow/" : "regression/") + file,
+      )
     ).toString("base64");
   }
   const source = Buffer.from(files[path]!, "base64").toString();
@@ -68,7 +71,7 @@ async function run() {
     const id = randomUUID();
     const result = await experiment(
       {
-        snapshot: { framework: "React", files },
+        snapshot: { framework: next ? "Next.js" : "React", files },
         path,
         base: edit.base,
         digest: createHash("sha256").update(candidate.source).digest("hex"),
@@ -89,7 +92,11 @@ async function run() {
     console.log(
       JSON.stringify({
         id,
-        checks: checks.map((c) => [c.check, c.status]),
+        checks: checks.map((c) => [
+          c.check,
+          c.status,
+          c.status === "passed" ? "" : c.detail,
+        ]),
         ...summary,
       }),
     );

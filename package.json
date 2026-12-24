@@ -24,6 +24,7 @@
     "typecheck": "npm run libs && npm run typecheck --workspaces --if-present && tsc -p tests",
     "test": "npm run libs && tsx --tsconfig tests/tsconfig.json --test tests/*.test.ts",
     "test:browser": "playwright test",
+    "test:next": "tsx --env-file-if-exists=.env apps/worker/tests/regression.ts --experiment --next",
     "test:experiment": "tsx --env-file-if-exists=.env apps/worker/tests/regression.ts --experiment",
     "test:regression": "tsx --env-file-if-exists=.env apps/worker/tests/regression.ts",
     "regression:image": "docker build --pull=false -t perfpilot-regression:local -f infra/regression/Dockerfile node_modules/playwright-core",

@@ -68,3 +68,7 @@ The worker uses deterministic measurement budgets and matched pairs. The sample 
 ## Phase 9 draft publication
 
 Draft titles and descriptions are deterministic. The server quotes the stored analysis hypothesis and renders measured medians, risks and check outcomes. No additional model was invoked for publication. The live transport test used approved documentation text without AI or performance data.
+
+## Phase 10
+
+The workflow projection uses stored outcomes and no model. Browser and database scenarios use controlled responses. The Next.js experiment uses a constrained fixture edit. No paid inference or live optimization publishing was exercised in this phase.

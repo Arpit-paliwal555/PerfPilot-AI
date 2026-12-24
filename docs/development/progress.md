@@ -117,3 +117,7 @@ Applied the experiment migration and added queued comparisons, encrypted reports
 
 The review screen binds explicit approval to the patch, destination, experiment and PR content. The API checks access and evidence, persists approval and commit metadata, and refuses conflicting branches. Local migration, lint, production build and live service fixtures passed. A concurrent unit run failed once, followed by 60 passing tests. A concurrent Playwright run lost the Next server. See [GitHub test scope](../testing/github-integration-tests.md). App-authenticated end-to-end acceptance is pending a verified optimization and write grant.
 Type checking passed. All 12 Chrome tests passed in 42.2 seconds with one worker, including the approval and link flow.
+
+## Phase 10 validation, 2026-12-24
+
+The overview and stage entry points resume work by repository, audit, finding and revision. The API derives progress from durable records. Queued cancellations use conditional updates. The controlled browser journey and database recovery scenarios passed. The real Next.js comparison was inconclusive. [Live acceptance and evidence](../testing/end-to-end.md) remain distinct. No external optimization was published.

@@ -80,3 +80,7 @@ Codex implemented experiment admission, isolated build reuse, comparison rules, 
 ## Phase 9 draft publication
 
 Codex implemented the preview and approval flow, additive migration, GitHub adapter, failure recovery and tests. Mock operations preceded the [approved documentation-only GitHub test](../testing/github-integration-tests.md). The installed App lacked write permissions. No optimization was published or merged.
+
+## Phase 10 validation, 2026-12-24
+
+Codex integrated recent workflow progress across the API and dashboard, added owner-scoped queued cancellation and tested resuming URL audit evidence. Added an intercepted Playwright journey and exercised failed and repeated publishing with mocked GitHub responses and real database reservations. Recovered the interrupted Next.js build evidence and fixed the standalone lockfile without relaxing network isolation. See [results](../testing/end-to-end.md).

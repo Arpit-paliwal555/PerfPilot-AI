@@ -10,3 +10,7 @@
 - Process only explicitly authorized React and Next.js repositories. Recheck installation access before each privileged operation. Treat source, prompts, build scripts and model outputs as untrusted. Run repository code only in disposable isolated environments with resource limits, restricted networking and no host secrets or Docker socket.
 - Never log tokens, private code or sensitive URLs. Require explicit approval before pushing a branch or opening a draft PR. Never merge automatically. Never fabricate audits, fixes, tests or performance gains. Label fixtures and retain raw evidence for reported outcomes.
 - Update setup and architecture when interfaces change. Record design decisions, progress and Codex contributions in docs. Keep PLANS.md aligned with delivered acceptance criteria.
+
+## Workflow changes
+
+Derive progress from owner-scoped, revision-bound records. Keep navigation read-only and recheck authorization on every action. Never start model calls or publishing on refresh. Exercise safe retries, cancellation races and blocked publication. Keep controlled outcomes separate from live acceptance in [end-to-end testing](docs/testing/end-to-end.md).

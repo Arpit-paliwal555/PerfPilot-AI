@@ -1,3 +1,4 @@
+import { Workflows } from "../../../components/workflows";
 import { PatchPanel } from "../../../components/patch-panel";
 import { Heading, Review } from "../../../components/panels";
 
@@ -14,6 +15,7 @@ export default async function Page({
         title="Optimization review"
         description="Inspect proposed changes and verification evidence."
       />
+      {!findingId && <Workflows />}
       {findingId ? (
         <PatchPanel key={findingId} findingId={findingId} />
       ) : (

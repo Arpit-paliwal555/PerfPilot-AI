@@ -7,7 +7,8 @@ import { Button } from "./ui/button";
 import { Performance } from "./performance";
 import { useAccount } from "./account";
 
-export function AuditPanel({ id }: { id?: string }) {
+type Focus = { mode?: AuditView["mode"]; auditId?: string };
+export function AuditPanel({ id, ...focus }: { id?: string } & Focus) {
   const account = useAccount();
   if (!id || typeof account !== "object" || !account.user)
     return (
@@ -18,23 +19,26 @@ export function AuditPanel({ id }: { id?: string }) {
         <Performance />
       </>
     );
-  return <Runs key={id} id={id} />;
+  return <Runs key={id} id={id} {...focus} />;
 }
-function Runs({ id }: { id: string }) {
+function Runs({ id, mode: initial, auditId }: { id: string } & Focus) {
   const [rows, setRows] = useState<AuditView[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [loaded, setLoaded] = useState(false);
-  const [mode, setMode] = useState<AuditView["mode"]>("repository");
-  const [chosen, setChosen] = useState("");
+  const [mode, setMode] = useState<AuditView["mode"]>(initial ?? "repository");
+  const [chosen, setChosen] = useState(auditId ?? "");
+  const [focus, setFocus] = useState(auditId);
   useEffect(() => {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
     async function load() {
       try {
         const res = await fetch(
-          "/api/github/audits?repositoryId=" + encodeURIComponent(id),
+          "/api/github/audits?repositoryId=" +
+            encodeURIComponent(id) +
+            (focus ? "&auditId=" + encodeURIComponent(focus) : ""),
           {
             cache: "no-store",
             signal: AbortSignal.any([
@@ -63,9 +67,9 @@ function Runs({ id }: { id: string }) {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [id, refresh]);
+  }, [id, refresh, focus]);
   const current = rows.filter((row) => row.mode === mode);
-  const latest = current[0];
+  const latest = chosen ? current.find((r) => r.id === chosen) : current[0];
   const pending = rows.find(
     (row) => row.status === "PENDING" || row.status === "RUNNING",
   );
@@ -95,6 +99,7 @@ function Runs({ id }: { id: string }) {
       await res.json();
       setChosen("");
       setLoaded(false);
+      setFocus(undefined);
       setRefresh((x) => x + 1);
     } catch {
       setError("Audit request unavailable. Check the service and refresh.");
@@ -103,7 +108,7 @@ function Runs({ id }: { id: string }) {
     }
   }
   const completed = current.filter((r) => r.status === "SUCCEEDED");
-  const result = completed.find((r) => r.id === chosen) ?? completed[0];
+  const result = chosen ? completed.find((r) => r.id === chosen) : completed[0];
   const history = current
     .filter((row) => !result || row.createdAt <= result.createdAt)
     .slice()
@@ -144,6 +149,7 @@ function Runs({ id }: { id: string }) {
                   checked={mode === value}
                   onChange={() => {
                     setMode(value);
+                    setFocus(undefined);
                     setChosen("");
                     setError("");
                   }}
@@ -194,7 +200,7 @@ function Runs({ id }: { id: string }) {
         {mode === "url" && (
           <p className="text-sm muted">
             Only the approved host loads. External assets are blocked. History
-            covers the most recently requested URL on this revision.
+            covers one URL on this revision.
           </p>
         )}
         <p role="status" className="text-sm muted">
@@ -206,8 +212,12 @@ function Runs({ id }: { id: string }) {
                 ? pending.status === "PENDING"
                   ? "Queued"
                   : (pending.stage ?? "Running Lighthouse…")
-                : (latest?.failure ??
-                  (result ? "Audit complete" : "Ready for a lab audit"))}
+                : chosen && !latest
+                  ? "This audit is unavailable. Return to recent workflows."
+                  : latest?.status === "CANCELLED"
+                    ? "Audit cancelled"
+                    : (latest?.failure ??
+                      (result ? "Audit complete" : "Ready for a lab audit"))}
         </p>
         {error && <p role="alert">{error}</p>}
         <Button

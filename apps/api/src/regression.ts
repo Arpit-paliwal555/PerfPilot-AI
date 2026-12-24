@@ -21,7 +21,7 @@ import {
 } from "./github/domain";
 import type { Store } from "./github/store";
 
-const suite = (revision: number) => "regression-v2/" + revision;
+export const suite = (revision: number) => "regression-v2/" + revision;
 const active = ["PENDING", "RUNNING"] as const;
 const expiry = () => new Date(Date.now() - 1200000);
 export async function testsFor(
@@ -39,7 +39,10 @@ export async function testsFor(
   const last = () =>
     db.testRun.findFirst({ where, orderBy: { createdAt: "desc" } });
   let run = await last();
-  if (request && (!run || run.status === "FAILED")) {
+  if (
+    request &&
+    (!run || run.status === "FAILED" || run.status === "CANCELLED")
+  ) {
     const created = await db
       .$transaction(
         async (tx) => {
@@ -117,7 +120,10 @@ export async function testsFor(
     run?.status === "SUCCEEDED" && run.exitCode === 0 && eligible(checks);
   const outcome = passed
     ? "passed"
-    : !run || run.status === "PENDING" || run.status === "RUNNING"
+    : !run ||
+        run.status === "CANCELLED" ||
+        run.status === "PENDING" ||
+        run.status === "RUNNING"
       ? null
       : ((
           [

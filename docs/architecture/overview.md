@@ -50,3 +50,7 @@ The [comparison worker](performance-validation.md) measures the exact static out
 ## Phase 9 draft publication
 
 The [publication service](../integrations/pull-request-workflow.md) uses the latest passing experiment, an encrypted patch and live GitHub authorization. A database reservation and a create-only branch support retries across API interruptions.
+
+## Workflow integration
+
+The [state machine](workflow-state-machine.md) projects persisted operation records into resumable dashboard links. Publishing independently revalidates evidence and authorization.

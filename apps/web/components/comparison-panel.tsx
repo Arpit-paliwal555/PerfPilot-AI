@@ -109,9 +109,11 @@ export function ComparisonPanel({
               {s?.conclusion ??
                 (run.status === "FAILED"
                   ? "Verification failed"
-                  : run.status === "PENDING"
-                    ? "Queued"
-                    : "Checking builds and measuring")}
+                  : run.status === "CANCELLED"
+                    ? "Cancelled"
+                    : run.status === "PENDING"
+                      ? "Queued"
+                      : "Checking builds and measuring")}
             </h4>
             <p className="text-sm">
               {s?.reason ??

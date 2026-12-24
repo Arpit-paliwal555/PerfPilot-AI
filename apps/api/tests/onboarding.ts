@@ -1,3 +1,4 @@
+import { workflows, cancel } from "../src/workflows";
 import { compare } from "../../worker/src/experiment";
 import { draftState, publish } from "../src/publication";
 import { createHash } from "node:crypto";
@@ -23,7 +24,7 @@ import type { Provider } from "../src/github/domain";
 async function verify() {
   const db = new PrismaClient({ datasourceUrl: databaseUrl() });
   const store = githubStore(db);
-  const key = "fixture-" + randomUUID();
+  const key = String(8000000000000000 + randomBytes(6).readUIntBE(0, 6));
   const tokenKey = randomBytes(32);
   const sid = sessionDigest(randomUUID());
   const user = { id: key, login: "fixture" };
@@ -71,6 +72,7 @@ async function verify() {
         userId: key,
         repositoryId: key,
         commit: item.commit,
+        target: "https://fixture.test/",
         findings: {
           create: {
             rule: "fixture",
@@ -214,7 +216,18 @@ async function verify() {
         summary: "fixture",
       },
     });
+
     const findingId = script.id;
+    const progress = async () =>
+      (await workflows(db, key, [item])).find(
+        (row) => row.findingId === findingId,
+      );
+    assert.deepEqual(await workflows(db, key + "other", [item]), []);
+    assert.deepEqual(
+      await workflows(db, key, [{ ...item, commit: "f".repeat(40) }]),
+      [],
+    );
+    assert.equal((await progress())?.step, "Investigation");
     await db.aIAnalysis.create({
       data: {
         findingId,
@@ -271,6 +284,7 @@ async function verify() {
       0,
     );
     await assert.rejects(review(ctx, generate, never), { status: 503 });
+    assert.equal((await progress())?.status, "Failed");
     const draft = await review(ctx, generate, async () => ({
       output: {
         choice: "E0",
@@ -321,6 +335,7 @@ async function verify() {
     assert.equal(applied?.applied, true);
     assert.deepEqual(await review(ctx), applied);
     assert.ok(applied);
+    assert.equal((await progress())?.step, "Tests");
     const queued: string[] = [];
     const queue = {
       add: async (name: string, payload: { id: string }) => {
@@ -330,6 +345,19 @@ async function verify() {
       },
     } as unknown as Queue;
     const request = { queue, sessionHash: sid, userId: key };
+    const firstTest = await testsFor(db, applied, request);
+    assert.equal((await progress())?.status, "Queued");
+    assert.ok(firstTest.runId);
+    await assert.rejects(
+      cancel(db, key + "other", item, "tests", firstTest.runId),
+      { status: 422 },
+    );
+    await cancel(db, key, item, "tests", firstTest.runId);
+    await assert.rejects(cancel(db, key, item, "tests", firstTest.runId), {
+      status: 422,
+    });
+    assert.equal((await progress())?.status, "Cancelled");
+    queued.length = 0;
     const pending = await testsFor(db, applied, request);
     assert.deepEqual(await testsFor(db, applied, request), pending);
     const id = pending.runId;
@@ -427,6 +455,7 @@ async function verify() {
       },
     });
     const experiments: string[] = [];
+    assert.equal((await progress())?.step, "Benchmark");
     const experimentQueue = {
       add: async (name: string, body: { id: string }) => {
         assert.equal(name, "experiment");
@@ -533,6 +562,22 @@ async function verify() {
         };
       },
     );
+    assert.equal((await progress())?.step, "Draft");
+    const measured = (await history(db, applied))[0]!.summary!;
+    const neutral = measured.samples.map((r) => ({ ...r, lcpMs: 2000 }));
+    await db.verificationRun.update({
+      where: { id: third },
+      data: { summary: { ...measured, ...compare(neutral), samples: neutral } },
+    });
+    assert.match((await progress())!.detail, /No meaningful change/);
+    assert.ok(
+      (await draftState(ctx, applied, (await history(db, applied))[0], true))
+        ?.blocked,
+    );
+    await db.verificationRun.update({
+      where: { id: third },
+      data: { summary: measured },
+    });
     const preview = (
       await draftState(ctx, applied, (await history(db, applied))[0], true)
     )?.preview;
@@ -580,6 +625,40 @@ async function verify() {
     });
     assert.equal(failedDraft.status, "FAILED");
     assert.equal(failedDraft.headSha, head);
+    assert.equal((await progress())?.status, "Failed");
+    let attempts = 0;
+    const retry = {
+      ...ctx,
+      provider: {
+        ...ctx.provider,
+        draftRequest: async (_token: string, route: string) => {
+          if (route.endsWith("/pulls") && route.startsWith("GET")) return [];
+          if (route.endsWith("/git/refs")) return {};
+          if (route.includes("/git/ref/")) return { object: { sha: head } };
+          assert.ok(route.endsWith("/pulls"));
+          attempts++;
+          if (attempts === 1) throw Error("PR unavailable");
+          return {
+            id: Number(key),
+            number: 1,
+            state: "open",
+            draft: true,
+            head: {
+              sha: head,
+              ref: failedDraft.branch,
+              repo: { id: Number(key) },
+            },
+            base: { ref: "main", sha: item.commit },
+          };
+        },
+      },
+    };
+    await assert.rejects(publish(retry, inputDraft), { status: 503 });
+    assert.equal((await progress())?.status, "Failed");
+    const published = await publish(retry, inputDraft);
+    assert.deepEqual(await publish(retry, inputDraft), published);
+    assert.equal(attempts, 2);
+    assert.equal((await progress())?.status, "Completed");
     await db.pullRequest.delete({ where: { id: failedDraft.id } });
     const restored = await review(ctx, {
       ...command,

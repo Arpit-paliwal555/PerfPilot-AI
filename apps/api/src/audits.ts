@@ -1,3 +1,4 @@
+import { workflows, cancellation, cancel } from "./workflows";
 import { approval, draftState, publish } from "./publication";
 import { testsFor, regressionInput } from "./regression";
 import { history, startExperiment } from "./experiments";
@@ -73,6 +74,25 @@ export function auditRoutes(
     );
     if (pair) res.json(pair);
     else res.sendStatus(204);
+  });
+  router.get("/workflows", async (req, res) => {
+    const session = await requireSession(req);
+    const live = await provider.discover(session);
+    const access = await store.read(session.user.id, live);
+    await expire(db, session.user.id);
+    const items = await workflows(db, session.user.id, access.selected);
+    if ((await requireSession(req)).user.id !== session.user.id)
+      throw new AccessError(403);
+    res.json({ items, revoked: access.revoked });
+  });
+  router.post("/cancel", json, async (req, res) => {
+    const session = await requireSession(req);
+    const { repositoryId, kind, id } = cancellation.parse(req.body);
+    const repo = await selected(session, repositoryId);
+    if ((await requireSession(req)).user.id !== session.user.id)
+      throw new AccessError(403);
+    await cancel(db, session.user.id, repo, kind, id);
+    res.sendStatus(204);
   });
   router.post("/draft", json, async (req, res) => {
     const input = approval.parse(req.body);
@@ -350,7 +370,13 @@ export function auditRoutes(
       ? (await queue.getJob(active.id).catch(() => undefined))?.progress
       : undefined;
     await requireSession(req);
-    const urlTarget = runs.find((r) => r.target !== repositoryTarget)?.target;
+    const requested =
+      req.query.auditId === undefined
+        ? undefined
+        : z.string().cuid().parse(req.query.auditId);
+    const urlTarget =
+      runs.find((r) => r.id === requested && r.target !== repositoryTarget)
+        ?.target ?? runs.find((r) => r.target !== repositoryTarget)?.target;
     res.json(
       runs
         .filter(

@@ -29,3 +29,7 @@ With Docker and the [worker images](docs/testing/regression-tests.md) provisione
 ## Performance validation
 
 Open the [recorded comparison](http://localhost:3000/dashboard/tests/sample) after starting development. For an applied patch that passes isolated checks, start a comparison from Test Results. See the [measurement procedure](docs/testing/benchmark-methodology.md).
+
+## Resume an optimization
+
+Sign in, connect an authorized repository and open **Audit performance**. Submit an approved HTTPS URL or audit the pinned repository build. Select a supported finding, authorize investigation and patch generation, then apply in isolation. Run checks and a matched comparison. Use **Recent workflows** to resume a finding after navigation or reload. Only a verified improvement can reach explicit branch and draft approval. See [end-to-end testing](docs/testing/end-to-end.md) and [workflow states](docs/architecture/workflow-state-machine.md).

@@ -27,7 +27,8 @@ Each stage requires passing static checks, regression tests and reproducible evi
 
 8. **Performance validation - measured on a controlled patch.** [Compare three matched pairs](docs/architecture/performance-validation.md) across six metrics, retain encrypted reports and show variability, failed attempts and practical budgets. [Sample evidence](docs/evidence/verified-improvements.md) was inconclusive. Live GitHub-to-worker validation on a model-generated patch remains open.
 9. **Draft PR.** Require explicit approval, fresh authorization and unchanged base commit. Push a dedicated branch, open one draft PR with measurements, limitations and tests, and handle retries without duplicates. Implemented with [integration evidence](docs/testing/github-integration-tests.md). Live acceptance remains open for an App-authorized verified optimization.
-10. **Demo and release.** Exercise the full flow on an authorized sample, including failure and revocation paths. Verify retention cleanup, rate limits, cost caps and replayable CI evidence. Publish setup, demo instructions and known limitations.
+10. **End-to-end optimization workflow.** Restore the [current stage](docs/architecture/workflow-state-machine.md) for each authorized finding after reload. Support queued cancellation, retries and approval-bound drafts. [Controlled coverage](docs/testing/end-to-end.md) exercises the connected path. Live acceptance remains open until one authorized Next.js deployment completes the entire workflow through a measured improvement and App-created draft.
+11. **Demo and release.** Exercise the full flow on an authorized sample, including failure and revocation paths. Verify retention cleanup, rate limits, cost caps and replayable CI evidence. Publish setup, demo instructions and known limitations.
 
 ## Phase 2B permission plan
 

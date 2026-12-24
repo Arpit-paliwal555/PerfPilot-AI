@@ -87,7 +87,8 @@ export function PatchPanel({ findingId }: { findingId: string }) {
   return (
     <section className="panel min-w-0 space-y-5 p-5">
       <p className="muted text-sm">
-        Private working tree only. Your GitHub repository stays unchanged.
+        Applying or rolling back edits affects the isolated working tree only.
+        Publishing requires a separate approval.
       </p>
       {busy && <p role="status">Checking optimization evidence...</p>}
       {error && <p role="alert">{error}</p>}
@@ -95,7 +96,7 @@ export function PatchPanel({ findingId }: { findingId: string }) {
         <article className="space-y-5">
           <p role="status" className="accent">
             {patch.applied ? "Applied in isolation" : "Proposed change"} /
-            Revision {patch.revision} / Performance unverified
+            Revision {patch.revision}
           </p>
           <h2 className="text-xl font-semibold">{patch.plan}</h2>
           <p>{patch.observed}</p>

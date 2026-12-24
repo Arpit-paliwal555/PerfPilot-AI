@@ -7,6 +7,7 @@ async function forward(req: NextRequest, context: Context) {
   const allowed =
     req.method === "GET"
       ? [
+          "workflows",
           "session",
           "start",
           "repositories",
@@ -17,6 +18,7 @@ async function forward(req: NextRequest, context: Context) {
           "optimization",
         ]
       : [
+          "cancel",
           "logout",
           "draft",
           "repositories",
@@ -38,6 +40,7 @@ async function forward(req: NextRequest, context: Context) {
     headers.set("origin", origin);
     if (
       action === "draft" ||
+      action === "cancel" ||
       action === "repositories" ||
       action === "disconnect" ||
       action === "audits" ||
@@ -77,6 +80,8 @@ async function forward(req: NextRequest, context: Context) {
         "repositoryId",
         req.nextUrl.searchParams.get("repositoryId") ?? "",
       );
+    if (action === "audits" && req.nextUrl.searchParams.has("auditId"))
+      url.searchParams.set("auditId", req.nextUrl.searchParams.get("auditId")!);
     const res = await fetch(url, {
       method: req.method,
       headers,

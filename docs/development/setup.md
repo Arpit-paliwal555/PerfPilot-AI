@@ -46,3 +46,7 @@ Run `npm run generate` and `npm run migrate` with PostgreSQL available before re
 ## Phase 9 draft publication
 
 For optional draft publishing, follow the [migration, GitHub permission and approval steps](../integrations/pull-request-workflow.md). Leave GITHUB_DRAFTS unset for ordinary read-only use.
+
+## Workflow checks
+
+Run [the end-to-end checks](../testing/end-to-end.md) after building the sandbox images. The standalone Next.js fixture pins its own type dependencies for offline compilation.

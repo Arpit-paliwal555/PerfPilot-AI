@@ -90,7 +90,8 @@ export type AuditSample = {
 export type RepositorySummary = {
   name: string;
   framework: "React" | "Next.js";
-  status: "Not audited" | "Queued" | "Running" | "Completed" | "Failed";
+  status:
+    "Cancelled" | "Not audited" | "Queued" | "Running" | "Completed" | "Failed";
   lastAudit: string | null;
   score: number | null;
 };
@@ -243,4 +244,29 @@ export type ExperimentView = {
   status: string;
   summary: ExperimentSummary | null;
   completed: number;
+};
+
+export type WorkflowStatus =
+  | "Queued"
+  | "Running"
+  | "Awaiting approval"
+  | "Completed"
+  | "Failed"
+  | "Cancelled";
+export type WorkflowStep =
+  "Audit" | "Investigation" | "Optimization" | "Tests" | "Benchmark" | "Draft";
+export type WorkflowItem = {
+  score: number | null;
+  repositoryId: string;
+  repository: string;
+  commit: string;
+  auditId: string;
+  mode: AuditView["mode"];
+  started: string;
+  findingId?: string;
+  rule?: string;
+  step: WorkflowStep;
+  status: WorkflowStatus;
+  detail: string;
+  cancel?: { kind: "audit" | "tests" | "experiment"; id: string };
 };

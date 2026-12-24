@@ -250,7 +250,20 @@ async function test() {
         !("sessionHash" in body[0]) &&
         !("target" in body[0]),
     );
+    await page.goto(web + "/dashboard");
+    await page
+      .getByRole("region", { name: "Recent workflows" })
+      .getByRole("link", { name: /Open audit|Audit evidence/ })
+      .first()
+      .click();
+    assert.equal(new URL(page.url()).searchParams.get("auditId"), runId);
+    await page.getByText(/Detailed report/).waitFor();
     authorized = false;
+    assert.deepEqual(
+      (await (await context.request.get(web + "/api/github/workflows")).json())
+        .items,
+      [],
+    );
     assert.equal((await read()).status(), 403);
     assert.equal(
       (
