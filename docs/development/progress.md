@@ -121,3 +121,12 @@ Type checking passed. All 12 Chrome tests passed in 42.2 seconds with one worker
 ## Phase 10 validation, 2026-12-24
 
 The overview and stage entry points resume work by repository, audit, finding and revision. The API derives progress from durable records. Queued cancellations use conditional updates. The controlled browser journey and database recovery scenarios passed. The real Next.js comparison was inconclusive. [Live acceptance and evidence](../testing/end-to-end.md) remain distinct. No external optimization was published.
+
+## Cross-phase review, 2026-12-24
+
+The workflow previously trusted the stored improvement label and publication checked counts and metric shape without recalculating the result. Both now require six artifact records, twelve eligible checks and a positive comparison recomputed from the ordered samples matching the stored comparison. This check does not reread the encrypted artifact contents. A PostgreSQL fixture retained the positive label while substituting neutral samples and confirmed both paths blocked advancement.
+
+- Lint passed after removing a stale type import. Type checking, 60 tests, workspace production build and 13 serial Chrome tests passed. Full and production-only npm audit each reported zero advisories.
+- Service readiness, BullMQ probe and onboarding database fixture passed. The controlled URL audit returned Lighthouse 13.9.1, score 97, zero supported findings and 34,011 encrypted bytes.
+- Docker regression passed. Positive fixture 6d259049-d86d-4ba9-9f2f-35c9e38ffff7 passed all twelve checks. Candidate build failure 79a1ccb5-1d4f-49fb-ba2c-9749c5050a31 left functional testing unsupported. Broken keyboard interaction 50ea5e10-aea6-4fa4-8679-59745f43cf42 timed out as expected.
+- The React and Next.js repeated benchmark suites were not rerun in this review. Their prior measurements remain inconclusive. Live GitHub revocation, funded model evaluation and an approved verified App draft remain open under the [acceptance checklist](../../PLANS.md#cross-phase-acceptance-review-2026-12-24). No remote writes or live model requests were made.

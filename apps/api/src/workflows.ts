@@ -1,3 +1,4 @@
+import { verifiedEvidence } from "./publication";
 import { Prisma, type PrismaClient, type RunStatus } from "@prisma/client";
 import { repositoryTarget } from "@perfpilot/config/dist/audit";
 import {
@@ -54,7 +55,12 @@ const fields = {
                   verifications: {
                     ...last,
                     where: { revision: { not: null } },
-                    select: { ...run, revision: true, summary: true },
+                    select: {
+                      ...run,
+                      revision: true,
+                      summary: true,
+                      _count: { select: { artifacts: true } },
+                    },
                   },
                 },
               },
@@ -204,6 +210,13 @@ function state(a: Audit, f?: Audit["findings"][number]): State {
       step: "Benchmark",
       status: "Completed",
       detail: summary.data.conclusion + ". Publishing blocked.",
+    };
+  if (!verifiedEvidence(e.summary, e._count.artifacts))
+    return {
+      step: "Benchmark",
+      status: "Failed",
+      detail:
+        "Incomplete or inconsistent benchmark evidence. Publishing blocked.",
     };
   if (pr) {
     if (pr.status === "PENDING" && Date.now() - pr.updatedAt.getTime() < 300000)

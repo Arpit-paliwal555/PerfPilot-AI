@@ -1,8 +1,9 @@
+import { isDeepStrictEqual } from "node:util";
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
   eligible,
-  metricNames,
+  compare,
   type ExperimentView,
   type PatchReview,
   type RegressionView,
@@ -20,25 +21,30 @@ export const approval = z.strictObject({
   digest: z.string().regex(/^[0-9a-f]{64}$/),
   approveBranchAndDraft: z.literal(true),
 });
+export function verifiedEvidence(summary: unknown, completed: number) {
+  const s = summary as ExperimentView["summary"];
+  if (
+    completed !== 6 ||
+    s?.conclusion !== "Verified improvement" ||
+    !Array.isArray(s.checks) ||
+    !s.checks.every(Boolean) ||
+    !eligible(s.checks) ||
+    !Array.isArray(s.samples) ||
+    !s.samples.every(Boolean)
+  )
+    return false;
+  const result = compare(s.samples);
+  return (
+    result.conclusion === s.conclusion &&
+    isDeepStrictEqual(result.comparison, s.comparison)
+  );
+}
 export function publishable(p: PatchReview, e?: ExperimentView) {
-  const s = e?.summary;
   return (
     p.applied &&
     e?.revision === p.revision &&
     e.status === "SUCCEEDED" &&
-    e.completed === 6 &&
-    s?.conclusion === "Verified improvement" &&
-    eligible(s.checks) &&
-    s.samples.length === 6 &&
-    s.comparison.length === 6 &&
-    metricNames.every((metric) =>
-      s.comparison.some(
-        (row) =>
-          row.metric === metric &&
-          Number.isFinite(row.baseline) &&
-          Number.isFinite(row.candidate),
-      ),
-    )
+    verifiedEvidence(e.summary, e.completed)
   );
 }
 export function describe(

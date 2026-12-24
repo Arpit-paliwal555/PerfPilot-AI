@@ -564,6 +564,20 @@ async function verify() {
     );
     assert.equal((await progress())?.step, "Draft");
     const measured = (await history(db, applied))[0]!.summary!;
+    await db.verificationRun.update({
+      where: { id: third },
+      data: {
+        summary: {
+          ...measured,
+          samples: measured.samples.map((r) => ({ ...r, lcpMs: 2000 })),
+        },
+      },
+    });
+    assert.equal((await progress())?.status, "Failed");
+    assert.ok(
+      (await draftState(ctx, applied, (await history(db, applied))[0], true))
+        ?.blocked,
+    );
     const neutral = measured.samples.map((r) => ({ ...r, lcpMs: 2000 }));
     await db.verificationRun.update({
       where: { id: third },

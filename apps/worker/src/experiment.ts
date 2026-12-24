@@ -2,10 +2,9 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import {
   eligible,
-  metricNames,
+  compare,
+  measurementOrder as order,
   type ExperimentSummary,
-  type Comparison,
-  type Observation,
   type Variant,
 } from "@perfpilot/shared";
 import { isolatedPage } from "@perfpilot/config/dist/audit";
@@ -13,120 +12,7 @@ import { isolated } from "./repository";
 import { regression } from "./regression";
 import { parseReport } from "./report";
 
-const order: Variant[] = [
-  "baseline",
-  "candidate",
-  "candidate",
-  "baseline",
-  "baseline",
-  "candidate",
-];
-const floors = {
-  score: 3,
-  lcpMs: 150,
-  fcpMs: 100,
-  tbtMs: 50,
-  cls: 0.02,
-  speedIndexMs: 150,
-};
-
-export function compare(
-  samples: Observation[],
-): Pick<ExperimentSummary, "conclusion" | "reason" | "comparison"> {
-  const insufficient = {
-    conclusion: "Inconclusive" as const,
-    reason: "Three complete matched pairs are required.",
-    comparison: [],
-  };
-  if (
-    samples.length !== order.length ||
-    samples.some(
-      (s, i) =>
-        s.ordinal !== i + 1 ||
-        s.variant !== order[i] ||
-        metricNames.some((k) => !Number.isFinite(s[k]) || s[k] < 0) ||
-        s.score > 100,
-    )
-  )
-    return insufficient;
-  const baseline = samples.filter((s) => s.variant === "baseline");
-  const candidate = samples.filter((s) => s.variant === "candidate");
-  function stats(values: number[]) {
-    const [low, middle, high] = values.slice().sort((a, b) => a - b) as [
-      number,
-      number,
-      number,
-    ];
-    return { median: middle, range: high - low };
-  }
-  const wins: string[] = [],
-    losses: string[] = [],
-    noise: string[] = [];
-  const comparison: Comparison[] = metricNames.map((metric) => {
-    const a = stats(baseline.map((x) => x[metric])),
-      b = stats(candidate.map((x) => x[metric]));
-    const delta = b.median - a.median;
-    const threshold = Math.max(
-      floors[metric],
-      metric === "score" ? 0 : a.median * 0.05,
-    );
-    const direction = metric === "score" ? 1 : -1;
-    const pairDeltas = baseline.map(
-      (x, i) => (candidate[i]![metric] - x[metric]) * direction,
-    );
-    const spread = Math.max(a.range, b.range);
-    if (
-      spread > Math.max(2 * threshold, metric === "score" ? 0 : 0.15 * a.median)
-    )
-      noise.push(metric);
-    else if (Math.abs(delta) >= threshold) {
-      const sign = Math.sign(delta * direction);
-      if (
-        pairDeltas.filter((d) => d * sign >= threshold).length < 2 ||
-        Math.abs(delta) < spread
-      )
-        noise.push(metric);
-      else (sign > 0 ? wins : losses).push(metric);
-    }
-    return {
-      metric,
-      baseline: a.median,
-      candidate: b.median,
-      baselineRange: a.range,
-      candidateRange: b.range,
-      delta,
-      percent: a.median === 0 ? null : (100 * delta) / a.median,
-      threshold,
-    };
-  });
-  if (losses.length)
-    return {
-      comparison,
-      conclusion: "Regression",
-      reason: "Regression budget exceeded on " + losses.join(", ") + ".",
-    };
-  if (noise.length)
-    return {
-      comparison,
-      conclusion: "Inconclusive",
-      reason:
-        "Wide variation or inconsistent pairs on " + noise.join(", ") + ".",
-    };
-  if (wins.length)
-    return {
-      comparison,
-      conclusion: "Verified improvement",
-      reason:
-        "Matched gains exceeded the budget on " +
-        wins.join(", ") +
-        " with no flagged regressions.",
-    };
-  return {
-    comparison,
-    conclusion: "No meaningful change",
-    reason: "All median changes stayed below their practical thresholds.",
-  };
-}
+export { compare } from "@perfpilot/shared";
 
 export function observe(raw: unknown, ordinal: number) {
   const { metrics, score } = parseReport(raw, isolatedPage);
