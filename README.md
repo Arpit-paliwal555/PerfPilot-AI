@@ -1,5 +1,7 @@
 # PerfPilot AI
 
+**GFG judges** — Extract the release ZIP and follow the [local startup guide](docs/submission/RUNNABLE_RELEASE.md). The recorded React comparison needs no provider accounts.
+
 A solo hackathon project for measuring and improving authorized Next.js and React applications. The dashboard supports optional [GitHub App sign-in](docs/integrations/github.md), encrypted persistent sessions, local disconnect, read-only repository discovery and selection at an immutable commit. [Lighthouse audits](docs/architecture/audit-engine.md) run against isolated repository builds or approved URLs. The optional [root cause agent](docs/ai/root-cause-agent.md) investigates supported findings with explicit consent. The [optimization agent](docs/ai/optimization-agent.md) proposes constrained edits for cited findings. Apply and undo changes in a private working tree. Optional [draft publication](docs/integrations/pull-request-workflow.md) requires a verified improvement and explicit approval. See [sample verification](docs/testing/audit-tests.md).
 
 Use Node 22.17+ on the 22.x line, npm 10 and Docker Compose.
